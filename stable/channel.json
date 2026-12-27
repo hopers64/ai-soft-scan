@@ -1,19 +1,19 @@
 {
     "schemaVersion":  1,
     "channel":  "stable",
-    "version":  "2.1.0",
-    "publishedAt":  "2026-12-27T16:43:10Z",
+    "version":  "2.2.0",
+    "publishedAt":  "2026-12-27T16:54:42Z",
     "mandatory":  false,
     "minSupportedVersion":  "1.1.0",
     "installer":  {
-                      "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v2.1.0/AI-Soft-Scan-Setup-2.1.0.exe",
-                      "sha256":  "f08bd68f1c384eff8f59f480a076e9edb5dabb01b98beda7c67a78946289e8dd",
-                      "size":  622080
+                      "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v2.2.0/AI-Soft-Scan-Setup-2.2.0.exe",
+                      "sha256":  "eb6153c9bf416cd68961cf5e45b17cf9d68eac4a0c542abe60dd1a9c88b2f8c7",
+                      "size":  626176
                   },
     "releaseNotes":  [
-                         "Новый раздел «Настройки»: тема, автообновления, адрес канала, папка и формат сохранения",
-                         "Тёмная тема интерфейса и системная тема Windows",
-                         "Сохранение параметров сканирования по умолчанию и сброс настроек",
-                         "Автопроверка обновлений учитывает настройки; все возможности 2.0 сохранены"
+                         "Папка KASOFT-Ai в меню «Пуск» с новым ярлыком AI Soft Scan",
+                         "Новая сине-бирюзовая иконка 2.2, обновление закреплённых ярлыков и кэша значков",
+                         "Тёмная, светлая и системная тема переключаются сразу, без перезапуска приложения",
+                         "Настройки: резервная копия и импорт из XML, автооткрытие папки после сохранения"
                      ]
 }
