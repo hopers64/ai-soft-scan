@@ -14,6 +14,9 @@ $updater = Join-Path $dist 'AISoftScan.Updater.exe'
 $readme = Join-Path $project 'release-notes\README.txt'
 foreach ($f in @($app, $updater, $readme, (Join-Path $project 'src\BuildInfo.g.cs'))) { if (-not (Test-Path -LiteralPath $f)) { throw "Missing prerequisite: $f" } }
 $out = Join-Path $dist ('AI-Soft-Scan-Setup-' + $version + '.exe')
+$legacy = Join-Path $obj 'AISoftScan.LegacyLauncher.exe'
+& $csc /nologo /preferreduilang:en-US /target:winexe /optimize+ /platform:anycpu /codepage:65001 "/out:$legacy" "/win32icon:$(Join-Path $project 'assets\app-3.0.ico')" (Join-Path $here 'LegacyLauncher.cs')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $files = @(
     (Join-Path $project 'src\BuildInfo.g.cs'), (Join-Path $project 'src\UpdateCore.cs'),
     (Join-Path $here 'InstallerCore.cs'), (Join-Path $here 'SetupWindow.cs'), (Join-Path $here 'SetupProgram.cs')
@@ -32,6 +35,7 @@ $argsList = @(
     "/resource:$(Join-Path $project 'assets\app-3.0.ico'),AISoftScan.Setup.Payload.Icon.ico",
     "/resource:$app,AISoftScan.Setup.Payload.App.exe",
     "/resource:$updater,AISoftScan.Setup.Payload.Updater.exe",
+    "/resource:$legacy,AISoftScan.Setup.Payload.Legacy.exe",
     "/resource:$readme,AISoftScan.Setup.Payload.Readme.txt"
 ) + $refs + $files
 & $csc @argsList

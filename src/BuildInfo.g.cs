@@ -8,25 +8,25 @@ using System.Reflection;
 [assembly: AssemblyProduct("AI Soft Scan")]
 [assembly: AssemblyCopyright("© 2026 KASOFT-Ai. Колычев А.А.")]
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
-[assembly: AssemblyInformationalVersion("2.2.0")]
+[assembly: AssemblyVersion("2.2.1.0")]
+[assembly: AssemblyFileVersion("2.2.1.0")]
+[assembly: AssemblyInformationalVersion("2.2.1")]
 
 namespace AISoftScan
 {
     public static class BuildInfo
     {
-        public const string Version = "2.2.0";
+        public const string Version = "2.2.1";
         public const string Channel = "stable";
-        public const string Title = "AI Soft Scan 2.2.0";
+        public const string Title = "AI Soft Scan 2.2.1";
         public const string Publisher = "KASOFT-Ai";
         public const string DefaultUpdateFeedUrl = "";
         public static readonly string[] ReleaseNotes = new string[]
         {
-            "Папка KASOFT-Ai в меню «Пуск» с новым ярлыком AI Soft Scan",
-            "Новая сине-бирюзовая иконка 2.2, обновление закреплённых ярлыков и кэша значков",
-            "Тёмная, светлая и системная тема переключаются сразу, без перезапуска приложения",
-            "Настройки: резервная копия и импорт из XML, автооткрытие папки после сохранения"
+            "Исправлена старая иконка в «Рекомендуем» и меню «Пуск»: новый исполняемый файл KASOFT AI Soft Scan.exe",
+            "Старый AI Soft Scan.exe и устаревшие ярлыки удаляются, установщик сбрасывает кэш значков Windows",
+            "Тёмная тема по-прежнему переключается сразу, без перезапуска приложения",
+            "Все возможности 2.2.0 сохранены: папка KASOFT-Ai, настройки, экспорт копии и импорт"
         };
     }
 }

@@ -29,6 +29,13 @@ namespace AISoftScan
                     return 0;
                 }
                 try { SetCurrentProcessExplicitAppUserModelID("KASOFT.Ai.AISoftScan.3"); } catch { }
+                try
+                {
+                    string currentExe = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
+                    string legacyExe = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(currentExe), "AI Soft Scan.exe");
+                    if (!string.Equals(currentExe, legacyExe, StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(legacyExe)) System.IO.File.Delete(legacyExe);
+                }
+                catch { }
                 Application app = new Application();
                 app.ShutdownMode = ShutdownMode.OnMainWindowClose;
                 app.DispatcherUnhandledException += OnDispatcherException;

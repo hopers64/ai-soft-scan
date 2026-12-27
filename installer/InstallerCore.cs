@@ -47,7 +47,8 @@ namespace AISoftScan.Setup
 
     public static class InstallerCore
     {
-        public const string AppExeName = "AI Soft Scan.exe";
+        public const string AppExeName = "KASOFT AI Soft Scan.exe";
+        public const string LegacyAppExeName = "AI Soft Scan.exe";
         public const string UpdaterExeName = "AISoftScan.Updater.exe";
         public const string IconFileName = "AISoftScan.3.ico";
         public const string UninstallerExeName = "unins000.exe";
@@ -227,9 +228,11 @@ namespace AISoftScan.Setup
                 byte[] updaterBytes = ReadResource(asm, "AISoftScan.Setup.Payload.Updater.exe", true);
                 string readme = Encoding.UTF8.GetString(ReadResource(asm, "AISoftScan.Setup.Payload.Readme.txt", false));
                 byte[] iconBytes = ReadResource(asm, "AISoftScan.Setup.Payload.Icon.ico", false);
+                byte[] legacyBytes = ReadResource(asm, "AISoftScan.Setup.Payload.Legacy.exe", false);
                 string appTarget = Path.Combine(installDir, AppExeName);
                 string updaterTarget = Path.Combine(installDir, UpdaterExeName);
                 string iconTarget = Path.Combine(installDir, IconFileName);
+                string legacyTarget = Path.Combine(installDir, LegacyAppExeName);
                 string appTemp = appTarget + ".new";
                 string updaterTemp = updaterTarget + ".new";
                 WriteFileDurable(appTemp, appBytes);
@@ -241,6 +244,11 @@ namespace AISoftScan.Setup
                 File.Copy(updaterTemp, updaterTarget, true);
                 TryDelete(appTemp); TryDelete(updaterTemp);
                 WriteFileDurable(iconTarget, iconBytes);
+                // Совместимость со старым updater: он запускает AI Soft Scan.exe. Это лёгкий мостик к новому EXE;
+                // новое приложение удаляет его при первом запуске, чтобы старый путь не оставался в кэше оболочки.
+                WriteFileDurable(legacyTarget, legacyBytes);
+                TryDelete(legacyTarget + ".running");
+                TryDelete(Path.Combine(installDir, "AISoftScan.2.ico"));
                 string readmeTarget = Path.Combine(installDir, "README.txt");
                 File.WriteAllText(readmeTarget, readme, new UTF8Encoding(false));
                 InstallRecord record = new InstallRecord();
@@ -277,13 +285,13 @@ namespace AISoftScan.Setup
                 {
                     R(75, "Создаём ярлыки и обновляем иконку…");
                     if (CreateShortcut(StartMenuShortcutPath(options.MachineWide), appTarget, installDir, "AI Soft Scan — сканирование документов", iconTarget)) L("Shortcut Start Menu created");
-                    else outcome.Warnings.Add("Ярлык в меню «Пуск» не создан: среда запуска запрещает запись в меню. Запускайте «AI Soft Scan.exe» из папки установки.");
+                    else outcome.Warnings.Add("Ярлык в меню «Пуск» не создан: среда запуска запрещает запись в меню. Запускайте «" + AppExeName + "» из папки установки.");
                     TryDelete(LegacyStartMenuShortcutPath(options.MachineWide));
                     RemoveStalePinnedShortcuts(appTarget, L);
                     if (options.DesktopShortcut)
                     {
                         if (CreateShortcut(DesktopShortcutPath(options.MachineWide), appTarget, installDir, "AI Soft Scan — сканирование документов", iconTarget)) L("Shortcut Desktop created");
-                        else outcome.Warnings.Add("Ярлык на рабочем столе не создан: среда запуска запрещает запись. Запускайте «AI Soft Scan.exe» из папки установки.");
+                        else outcome.Warnings.Add("Ярлык на рабочем столе не создан: среда запуска запрещает запись. Запускайте «" + AppExeName + "» из папки установки.");
                     }
                 }
                 if (!options.NoRegistry)
@@ -338,7 +346,7 @@ namespace AISoftScan.Setup
                     catch (Exception ex) { outcome.Warnings.Add("Не удалось удалить запись реестра: " + ex.Message); L("WARN registry delete: " + ex.Message); }
                 }
                 string running = Assembly.GetExecutingAssembly().Location;
-                string[] names = new string[] { AppExeName, UpdaterExeName, IconFileName, "README.txt", "install.json", AppExeName + ".new", UpdaterExeName + ".new" };
+                string[] names = new string[] { AppExeName, LegacyAppExeName, LegacyAppExeName + ".running", UpdaterExeName, IconFileName, "AISoftScan.2.ico", "README.txt", "install.json", AppExeName + ".new", UpdaterExeName + ".new" };
                 foreach (string name in names)
                 {
                     string path = Path.Combine(installDir, name);
@@ -724,7 +732,8 @@ namespace AISoftScan.Setup
                         {
                             dynamic sc = shell.CreateShortcut(lnk);
                             string target = Convert.ToString(sc.TargetPath) ?? string.Empty;
-                            if (string.Equals(Path.GetFileName(target), AppExeName, StringComparison.OrdinalIgnoreCase))
+                            string targetName = Path.GetFileName(target);
+                            if (string.Equals(targetName, AppExeName, StringComparison.OrdinalIgnoreCase) || string.Equals(targetName, LegacyAppExeName, StringComparison.OrdinalIgnoreCase))
                             {
                                 File.Delete(lnk);
                                 log("Stale pinned shortcut removed: " + Path.GetFileName(lnk));

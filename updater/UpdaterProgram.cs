@@ -102,7 +102,7 @@ namespace AISoftScan.Updater
                 return Rollback(state, "Установщик завершился с кодом " + installExit + ", установленная версия: " + (installedVersion ?? "не определена") + ".", progress);
             }
 
-            string appExe = Path.Combine(state.InstallDir, state.AppExeName);
+            string appExe = ResolveInstalledExe(state.InstallDir, state.AppExeName);
             if (!File.Exists(appExe))
             {
                 return Rollback(state, "После установки не найден исполняемый файл приложения.", progress);
@@ -305,7 +305,7 @@ namespace AISoftScan.Updater
         {
             try
             {
-                string exe = Path.Combine(state.InstallDir, state.AppExeName);
+                string exe = ResolveInstalledExe(state.InstallDir, state.AppExeName);
                 if (!File.Exists(exe)) return;
                 ProcessStartInfo psi = new ProcessStartInfo();
                 psi.FileName = exe;
@@ -316,6 +316,26 @@ namespace AISoftScan.Updater
                 Log("LAUNCHED EXISTING pid=" + (launched != null ? launched.Id : -1) + " with notice");
             }
             catch (Exception ex) { Log("launch existing failed: " + ex.Message); }
+        }
+
+        /// <summary>После установки берём имя EXE из install.json: новые версии могут переименовать исполняемый файл.</summary>
+        private static string ResolveInstalledExe(string installDir, string fallbackName)
+        {
+            try
+            {
+                string manifest = Path.Combine(installDir, "install.json");
+                if (File.Exists(manifest))
+                {
+                    InstallRecord record = UpdateJson.Deserialize<InstallRecord>(File.ReadAllBytes(manifest));
+                    if (record != null && !string.IsNullOrWhiteSpace(record.AppExe))
+                    {
+                        string candidate = Path.Combine(installDir, record.AppExe);
+                        if (File.Exists(candidate)) return candidate;
+                    }
+                }
+            }
+            catch { }
+            return Path.Combine(installDir, fallbackName ?? string.Empty);
         }
 
         private static void WriteResult(UpdaterState state, string status, string message)
