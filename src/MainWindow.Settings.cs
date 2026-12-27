@@ -16,6 +16,7 @@ namespace AISoftScan
         private TextBox _setFeedBox, _setFolderBox;
         private readonly List<RadioButton> _settingsFormatRadios = new List<RadioButton>();
         private string _settingsFormat = "PDF";
+        private TextBlock _printerChoiceText;
         private TextBlock _setStatus;
 
         private void BuildSettingsView()
@@ -62,6 +63,10 @@ namespace AISoftScan
             models.Click += delegate { MessageBox.Show(this, DeviceCatalog.DescribeAll(), "Поддерживаемые принтеры и сканеры", MessageBoxButton.OK, MessageBoxImage.Information); };
             Button checkDev = SettingsButton("Проверить оборудование", true); checkDev.Click += delegate { NavigateTo(ViewDiagnostics); };
             devButtons.Children.Add(models); devButtons.Children.Add(checkDev); devices.Children.Add(devButtons);
+            _printerChoiceText = Ui.Text(string.Empty, "Text.Secondary"); _printerChoiceText.FontSize = 12.5; _printerChoiceText.Margin = new Thickness(0, 10, 0, 7); devices.Children.Add(_printerChoiceText);
+            Button choosePrinter = SettingsButton("Выбрать принтер для печати…", true);
+            choosePrinter.Click += delegate { ShowPrinterChoiceMenu(choosePrinter); };
+            StackPanel printerRow = new StackPanel { Orientation = Orientation.Horizontal }; printerRow.Children.Add(choosePrinter); devices.Children.Add(printerRow);
             root.Children.Add(SettingsCard("УСТРОЙСТВА И ДРАЙВЕРЫ", "Если в системе несколько сканеров, выберите нужный на экране «Сканер» кнопкой «Выбрать сканер».", devices));
 
             // Сохранение
@@ -165,6 +170,7 @@ namespace AISoftScan
             _setThemeDark.IsChecked = _settings.Theme == "Dark";
             _setThemeSystem.IsChecked = _settings.Theme == "System";
             _setAutoUpdate.IsChecked = _settings.AutoCheckUpdates;
+            RefreshPrinterChoiceText();
             _setBackgroundUpdate.IsChecked = _settings.BackgroundUpdateCheck;
             _setOpenFolder.IsChecked = _settings.OpenFolderAfterSave;
             _setFeedBox.Text = _settings.UpdateFeedUrl ?? string.Empty;
@@ -232,6 +238,37 @@ namespace AISoftScan
                 }
             }
             catch (Exception ex) { _setStatus.Text = "Не удалось выбрать папку: " + ex.Message; _setStatus.Foreground = Ui.Res("Danger"); }
+        }
+
+        private void RefreshPrinterChoiceText()
+        {
+            if (_printerChoiceText == null) return;
+            _printerChoiceText.Text = string.IsNullOrWhiteSpace(_settings.PreferredPrinter)
+                ? "Принтер для печати: системный по умолчанию. При каждом Ctrl+P можно выбрать другой — последний выбор запомнится."
+                : "Принтер для печати: " + _settings.PreferredPrinter + ". При Ctrl+P можно выбрать другой — последний выбор запомнится.";
+        }
+
+        private void ShowPrinterChoiceMenu(Button anchor)
+        {
+            ContextMenu menu = new ContextMenu();
+            menu.Background = Ui.Res("Surface2"); menu.Foreground = Ui.Res("TextPrimary"); menu.BorderBrush = Ui.Res("Border");
+            MenuItem auto = new MenuItem { Header = "Системный принтер по умолчанию", Foreground = Ui.Res("TextPrimary"), Background = Ui.Res("Surface2") };
+            auto.Click += delegate { _settings.PreferredPrinter = string.Empty; SettingsStore.Save(_settings); RefreshPrinterChoiceText(); };
+            menu.Items.Add(auto);
+            try
+            {
+                foreach (PrinterRecord p in WinSpoolService.ListPrinters())
+                {
+                    if (p.IsVirtual) continue;
+                    PrinterRecord chosen = p;
+                    string brand = DeviceCatalog.DetectBrand(p.Name + " " + p.DriverName);
+                    MenuItem mi = new MenuItem { Header = (brand == null ? "" : brand + " · ") + p.Name + (p.IsDefault ? "  (по умолчанию)" : ""), Foreground = Ui.Res("TextPrimary"), Background = Ui.Res("Surface2") };
+                    mi.Click += delegate { _settings.PreferredPrinter = chosen.Name; SettingsStore.Save(_settings); RefreshPrinterChoiceText(); ShowToast("Принтер для печати: " + chosen.Name, ToastKind.Success); };
+                    menu.Items.Add(mi);
+                }
+            }
+            catch (Exception ex) { ShowToast("Не удалось получить список принтеров: " + ex.Message, ToastKind.Error); }
+            menu.PlacementTarget = anchor; menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; menu.IsOpen = true;
         }
 
         private void OpenFolderSafe(string path)

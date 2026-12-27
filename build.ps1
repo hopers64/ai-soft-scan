@@ -85,6 +85,7 @@ $sources = @(Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.cs' |
 $refs = @(
     "/r:$fx\PresentationFramework.dll",
     "/r:$fx\ReachFramework.dll",
+    "/r:$fx\System.Printing.dll",
     "/r:$fx\PresentationCore.dll",
     "/r:$fx\WindowsBase.dll",
     '/r:System.Xaml.dll',

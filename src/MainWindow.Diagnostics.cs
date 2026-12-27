@@ -30,6 +30,7 @@ namespace AISoftScan
             _diagnosticsPanel.RefreshRequested += async delegate { await RunDiagnosticsAsync(); };
             _diagnosticsPanel.FixRequested += delegate { FixScannerDriver(); };
             _diagnosticsPanel.CopyRequested += delegate { CopyDiagnosticReport(); };
+            _diagnosticsPanel.SaveReportRequested += delegate { SaveDiagnosticReport(); };
         }
 
         private void EnsureDiagnosticsStarted()
@@ -89,6 +90,23 @@ namespace AISoftScan
                 Log.Error("Копирование отчёта", ex);
                 ShowToast("Не удалось скопировать отчёт в буфер обмена.", ToastKind.Error);
             }
+        }
+
+        private void SaveDiagnosticReport()
+        {
+            DiagnosticReport report = _diagnosticsPanel.Report;
+            if (report == null) return;
+            try
+            {
+                Microsoft.Win32.SaveFileDialog dlg = new Microsoft.Win32.SaveFileDialog();
+                dlg.Title = "Сохранить отчёт о проверке оборудования";
+                dlg.Filter = "Текстовый отчёт (*.txt)|*.txt";
+                dlg.FileName = "AI-Soft-Scan-диагностика-" + DateTime.Now.ToString("yyyy-MM-dd-HHmm") + ".txt";
+                if (dlg.ShowDialog(this) != true) return;
+                File.WriteAllText(dlg.FileName, DiagnosticsService.BuildTextReport(report), new UTF8Encoding(false));
+                ShowToast("Отчёт сохранён: " + System.IO.Path.GetFileName(dlg.FileName), ToastKind.Success, "Показать в проводнике", delegate { Ui.ShowInExplorer(dlg.FileName); });
+            }
+            catch (Exception ex) { Log.Error("Сохранение отчёта", ex); ShowToast("Не удалось сохранить отчёт: " + ex.Message, ToastKind.Error); }
         }
 
         private async void FixScannerDriver()

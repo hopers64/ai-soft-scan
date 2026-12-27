@@ -14,6 +14,7 @@ namespace AISoftScan
         public event EventHandler RefreshRequested;
         public event EventHandler FixRequested;
         public event EventHandler CopyRequested;
+        public event EventHandler SaveReportRequested;
 
         private readonly ScrollViewer _scroll;
         private readonly StackPanel _content;
@@ -29,6 +30,7 @@ namespace AISoftScan
         private readonly UniformGrid _cardsGrid;
         private readonly StackPanel _details;
         private readonly Button _copyButton;
+        private readonly Button _saveButton;
         private DiagnosticReport _report;
 
         public DiagnosticsPanel()
@@ -154,8 +156,14 @@ namespace AISoftScan
             _copyButton = Ui.GhostButton(Ico.Copy, "Копировать отчёт");
             _copyButton.IsEnabled = false;
             _copyButton.Click += delegate { EventHandler h = CopyRequested; if (h != null) h(this, EventArgs.Empty); };
-            Grid.SetColumn(_copyButton, 1);
-            footer.Children.Add(_copyButton);
+            _saveButton = Ui.GhostButton(Ico.DownloadIcon, "Сохранить отчёт…");
+            _saveButton.IsEnabled = false;
+            _saveButton.Margin = new Thickness(0, 0, 6, 0);
+            _saveButton.Click += delegate { EventHandler h = SaveReportRequested; if (h != null) h(this, EventArgs.Empty); };
+            StackPanel footerButtons = new StackPanel(); footerButtons.Orientation = Orientation.Horizontal;
+            footerButtons.Children.Add(_saveButton); footerButtons.Children.Add(_copyButton);
+            Grid.SetColumn(footerButtons, 1);
+            footer.Children.Add(footerButtons);
             _content.Children.Add(footer);
 
             _scroll = new ScrollViewer();
@@ -187,6 +195,7 @@ namespace AISoftScan
             _details.Children.Clear();
             _fixButton.Visibility = Visibility.Collapsed;
             _copyButton.IsEnabled = false;
+            if (_saveButton != null) _saveButton.IsEnabled = false;
         }
 
         public void SetBusy()
@@ -226,6 +235,7 @@ namespace AISoftScan
             _fixButton.Visibility = report.CanFixDriver ? Visibility.Visible : Visibility.Collapsed;
             _fixButton.IsEnabled = report.CanFixDriver;
             _copyButton.IsEnabled = true;
+            if (_saveButton != null) _saveButton.IsEnabled = true;
 
             _cardsGrid.Children.Clear();
             _details.Children.Clear();
@@ -493,15 +503,18 @@ namespace AISoftScan
             }
             if (!anyTarget && report.Printers.Count > 0)
             {
-                string[] names = new string[Math.Min(3, report.Printers.Count)];
-                int idx = 0;
+                int shown = 0;
                 foreach (PrinterRecord p in report.Printers)
                 {
-                    if (!p.IsVirtual && idx < names.Length) names[idx++] = p.Name;
+                    if (p.IsVirtual) continue;
+                    string[] problems = DiagnosticsService.PrinterProblems(p);
+                    string state = problems.Length > 0 ? string.Join("; ", problems) : DiagnosticsService.PrinterStateTitle(p);
+                    string text = p.Name + (p.IsDefault ? "  ·  по умолчанию" : string.Empty) + "  ·  " + state;
+                    bool error = DiagnosticsService.HasPrinterError(p);
+                    AddFact(facts, error ? Ui.Res("Danger") : Ui.Res("Success"), text, Ui.Res("TextSecondary"), Ico.Printer);
+                    shown++;
                 }
-                string found = idx > 0 ? "Найдены другие принтеры: " + string.Join(", ", names).Substring(0, Math.Min(120, string.Join(", ", names).Length)) : "Другие принтеры не найдены.";
-                if (idx > 0) AddFact(facts, Ui.Res("TextMuted"), found);
-                else AddFact(facts, Ui.Res("TextMuted"), "В системе только виртуальные принтеры.");
+                if (shown == 0) AddFact(facts, Ui.Res("TextMuted"), "В системе только виртуальные принтеры.");
             }
             else if (anyTarget)
             {

@@ -275,7 +275,12 @@ namespace AISoftScan
             if (_pages.Count == 0 || _isScanning || _isExporting || _previewBitmapStored != null) return;
             try
             {
-                if (PrintService.Print(_pages.ToArray())) ShowToast("Документ отправлен на печать: " + _pages.Count + " стр.", ToastKind.Success);
+                string chosen = PrintService.Print(_pages.ToArray(), _settings.PreferredPrinter);
+                if (chosen != null)
+                {
+                    if (!string.Equals(_settings.PreferredPrinter, chosen, StringComparison.OrdinalIgnoreCase)) { _settings.PreferredPrinter = chosen; SettingsStore.Save(_settings); }
+                    ShowToast("Документ отправлен на печать: " + _pages.Count + " стр." + (string.IsNullOrWhiteSpace(chosen) ? string.Empty : " · " + chosen), ToastKind.Success);
+                }
             }
             catch (Exception ex)
             {

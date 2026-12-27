@@ -138,6 +138,7 @@ namespace AISoftScan
         public string Theme = "Light";
         public bool OpenFolderAfterSave = false;
         public bool BackgroundUpdateCheck = false;
+        public string PreferredPrinter = string.Empty;
 
         [XmlIgnore]
         public string DefaultFolder
@@ -170,6 +171,7 @@ namespace AISoftScan
             if (SkippedUpdateVersion == null) SkippedUpdateVersion = string.Empty;
             if (LastUpdateCheckUtc == null) LastUpdateCheckUtc = string.Empty;
             if (Theme != "Light" && Theme != "Dark" && Theme != "System") Theme = "Light";
+            if (PreferredPrinter == null) PreferredPrinter = string.Empty;
         }
 
         public ScanSettings GetScanSettings()

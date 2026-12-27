@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Markup;
+using System.Printing;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -12,11 +13,15 @@ namespace AISoftScan
     /// <summary>Печать документа через штатный диалог Windows и любой установленный драйвер принтера.</summary>
     public static class PrintService
     {
-        public static bool Print(IList<PageItem> pages)
+        public static string Print(IList<PageItem> pages, string preferredPrinter)
         {
-            if (pages == null || pages.Count == 0) return false;
+            if (pages == null || pages.Count == 0) return null;
             PrintDialog dialog = new PrintDialog();
-            if (dialog.ShowDialog() != true) return false;
+            if (!string.IsNullOrWhiteSpace(preferredPrinter))
+            {
+                try { dialog.PrintQueue = new LocalPrintServer().GetPrintQueue(preferredPrinter); } catch { }
+            }
+            if (dialog.ShowDialog() != true) return null;
             FixedDocument document = new FixedDocument();
             document.DocumentPaginator.PageSize = new Size(793.7, 1122.5);
             for (int i = 0; i < pages.Count; i++)
@@ -36,7 +41,7 @@ namespace AISoftScan
                 document.Pages.Add(content);
             }
             dialog.PrintDocument(document.DocumentPaginator, "AI Soft Scan — " + AppInfo.ProductName + " " + AppInfo.Version);
-            return true;
+            try { return dialog.PrintQueue != null && !string.IsNullOrWhiteSpace(dialog.PrintQueue.Name) ? dialog.PrintQueue.Name : preferredPrinter; } catch { return preferredPrinter; }
         }
     }
 }
