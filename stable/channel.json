@@ -1,18 +1,18 @@
 {
     "schemaVersion":  1,
     "channel":  "stable",
-    "version":  "2.6.0",
-    "publishedAt":  "2026-12-27T18:07:07Z",
+    "version":  "2.7.0",
+    "publishedAt":  "2026-12-27T18:14:08Z",
     "mandatory":  false,
     "minSupportedVersion":  "1.1.0",
     "installer":  {
-                      "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v2.6.0/AI-Soft-Scan-Setup-2.6.0.exe",
-                      "sha256":  "a941ec5a0a45f2adf905cd347d3fdf3766069449f09814513b83499319679357",
-                      "size":  689664
+                      "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v2.7.0/AI-Soft-Scan-Setup-2.7.0.exe",
+                      "sha256":  "61acfc4d82165417b3d98839549c8c3745ee8a9d14fd68f102d5277d7a0f4d85",
+                      "size":  693760
                   },
     "releaseNotes":  [
-                         "Портативный режим: настройки и журналы рядом с программой в папке AISoftScanData",
-                         "Кнопка включения портативного режима в «Настройках»",
-                         "Все возможности 2.5.0 сохранены: печать, перетаскивание страниц, форматы, фоновая задача"
+                         "Выбор принтера для печати с запоминанием последнего выбранного принтера",
+                         "Проверка оборудования: сохранение отчёта в TXT и полный список найденных физических принтеров с состоянием",
+                         "Печать через системный диалог использует выбранный принтер по умолчанию"
                      ]
 }
