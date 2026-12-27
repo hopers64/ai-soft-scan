@@ -7,11 +7,11 @@ HERE = Path(__file__).resolve().parent
 S = 16
 N = 64 * S
 
-# Синий инженерный градиент по диагонали (1.2).
+# 3.0: глубокая сине-бирюзовая гамма — визуально отличается от прежней синей иконки.
 yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
 t = np.clip((xx + yy) / (2 * N), 0, 1)[..., None]
-c0 = np.array([36, 103, 184], dtype=np.float32)
-c1 = np.array([23, 69, 127], dtype=np.float32)
+c0 = np.array([12, 62, 105], dtype=np.float32)
+c1 = np.array([8, 128, 126], dtype=np.float32)
 rgb = (c0 * (1 - t) + c1 * t).astype(np.uint8)
 canvas = Image.fromarray(rgb, "RGB").convert("RGBA")
 
@@ -48,11 +48,11 @@ for pts in [
 round_line([p(15, 32), p(46, 32)], 3.8 * S, ink)
 r = 3.75 * S
 cx, cy = p(48, 32)
-draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(220, 235, 255, 255))
+draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(186, 244, 236, 255))
 
 # Сохраняем исходник и ICO.
-master = HERE / "app-2.0.png"
+master = HERE / "app-3.0.png"
 canvas.resize((512, 512), Image.LANCZOS).save(master)
 icosizes = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
-canvas.resize((256, 256), Image.LANCZOS).save(HERE / "app-2.0.ico", format="ICO", sizes=icosizes)
-print("OK", master, (HERE / "app.ico").stat().st_size)
+canvas.resize((256, 256), Image.LANCZOS).save(HERE / "app-3.0.ico", format="ICO", sizes=icosizes)
+print("OK", master)

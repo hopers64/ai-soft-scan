@@ -16,7 +16,7 @@ $refs = @(
     '/r:System.Xaml.dll', '/r:System.Core.dll', '/r:System.Runtime.Serialization.dll', '/r:System.Security.dll', '/r:Microsoft.CSharp.dll', '/r:System.Windows.Forms.dll'
 )
 $out = Join-Path $bin 'SetupHarness.exe'
-& $csc /nologo /preferreduilang:en-US /target:exe /main:AISoftScan.Tests.SetupHarness /optimize+ /platform:anycpu /codepage:65001 "/out:$out" "/resource:$(Join-Path $project 'src\Theme.xaml'),AISoftScan.Theme.xaml" "/resource:$(Join-Path $project 'assets\app-2.0.png'),AISoftScan.Setup.Logo.png" @refs @files
+& $csc /nologo /preferreduilang:en-US /target:exe /main:AISoftScan.Tests.SetupHarness /optimize+ /platform:anycpu /codepage:65001 "/out:$out" "/resource:$(Join-Path $project 'src\Theme.xaml'),AISoftScan.Theme.xaml" "/resource:$(Join-Path $project 'assets\app-3.0.png'),AISoftScan.Setup.Logo.png" @refs @files
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host ("OK: {0} ({1:N0} bytes)" -f $out, (Get-Item -LiteralPath $out).Length)
 exit 0

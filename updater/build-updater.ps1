@@ -14,7 +14,7 @@ $refs = @(
 )
 $argsList = @(
     '/nologo', '/preferreduilang:en-US', '/target:winexe', '/optimize+', '/platform:anycpu', '/codepage:65001',
-    "/out:$out", "/win32icon:$(Join-Path $project 'assets\app-2.0.ico')",
+    "/out:$out", "/win32icon:$(Join-Path $project 'assets\app-3.0.ico')",
     "/resource:$(Join-Path $project 'src\UpdatePublicKey.xml'),AISoftScan.UpdatePublicKey.xml"
 ) + $refs + $files
 & $csc @argsList

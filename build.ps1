@@ -101,7 +101,7 @@ $argsList = @(
     '/nologo', '/preferreduilang:en-US', '/target:winexe', '/optimize+', '/platform:anycpu', '/codepage:65001',
     "/out:$out",
     "/win32manifest:$(Join-Path $root 'src\app.manifest')",
-    "/win32icon:$(Join-Path $root 'assets\app-2.0.ico')",
+    "/win32icon:$(Join-Path $root 'assets\app-3.0.ico')",
     "/resource:$(Join-Path $root 'src\Theme.xaml'),AISoftScan.Theme.xaml",
     "/resource:$(Join-Path $root 'src\UpdatePublicKey.xml'),AISoftScan.UpdatePublicKey.xml",
     "/resource:$(Join-Path $root 'fix-kyocera-ma2001w-scanner.ps1'),AISoftScan.Resources.FixScanner.ps1"

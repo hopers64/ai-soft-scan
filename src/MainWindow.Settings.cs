@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
 namespace AISoftScan
@@ -10,9 +12,10 @@ namespace AISoftScan
     public sealed partial class MainWindow
     {
         private RadioButton _setThemeLight, _setThemeDark, _setThemeSystem;
-        private CheckBox _setAutoUpdate;
+        private CheckBox _setAutoUpdate, _setOpenFolder;
         private TextBox _setFeedBox, _setFolderBox;
-        private ComboBox _setFormatBox;
+        private readonly List<RadioButton> _settingsFormatRadios = new List<RadioButton>();
+        private string _settingsFormat = "PDF";
         private TextBlock _setStatus;
 
         private void BuildSettingsView()
@@ -35,7 +38,7 @@ namespace AISoftScan
             _setThemeLight = SettingsRadio("Светлая", "Theme"); _setThemeDark = SettingsRadio("Тёмная", "Theme"); _setThemeSystem = SettingsRadio("Системная", "Theme");
             _setThemeSystem.Margin = new Thickness(0, 0, 8, 0);
             themeRow.Children.Add(_setThemeLight); themeRow.Children.Add(_setThemeDark); themeRow.Children.Add(_setThemeSystem);
-            root.Children.Add(SettingsCard("ОФОРМЛЕНИЕ", "Тема интерфейса. Тёмная тема и «Системная» применяются после перезапуска приложения.", themeRow));
+            root.Children.Add(SettingsCard("ОФОРМЛЕНИЕ", "Тема интерфейса. Светлая, тёмная или системная — переключается сразу, без перезапуска.", themeRow));
 
             // Обновления
             _setAutoUpdate = new CheckBox { Content = "Проверять обновления автоматически при запуске и в фоне", FontSize = 13, Foreground = Ui.Res("TextPrimary"), VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 12) };
@@ -59,17 +62,28 @@ namespace AISoftScan
             StackPanel savePanel = new StackPanel();
             savePanel.Children.Add(new TextBlock { Text = "Папка по умолчанию", FontSize = 12, Foreground = Ui.Res("TextSecondary"), Margin = new Thickness(0, 0, 0, 4) }); savePanel.Children.Add(folderRow);
             savePanel.Children.Add(new TextBlock { Text = "Формат по умолчанию", FontSize = 12, Foreground = Ui.Res("TextSecondary"), Margin = new Thickness(0, 0, 0, 4) });
-            _setFormatBox = new ComboBox { Height = 36, Width = 180, HorizontalAlignment = HorizontalAlignment.Left, FontFamily = new FontFamily("Segoe UI"), FontSize = 13, Background = Ui.Res("Surface2"), Foreground = Ui.Res("TextPrimary"), BorderBrush = Ui.Res("Border") };
-            _setFormatBox.Items.Add("PDF"); _setFormatBox.Items.Add("JPG"); _setFormatBox.Items.Add("PNG"); _setFormatBox.Items.Add("TIFF");
-            savePanel.Children.Add(_setFormatBox);
+            UniformGrid fmtGrid = new UniformGrid { Columns = 4, Width = 330, HorizontalAlignment = HorizontalAlignment.Left };
+            string[] fmtTitles = new string[] { "PDF", "JPG", "PNG", "TIFF" };
+            for (int i = 0; i < fmtTitles.Length; i++)
+            {
+                string fmt = fmtTitles[i];
+                RadioButton rb = MakeChip(fmt, "SettingsFormat"); rb.FontSize = 12; rb.Padding = new Thickness(0); rb.Height = 33; rb.Margin = new Thickness(0, 0, i == fmtTitles.Length - 1 ? 0 : 6, 0);
+                rb.Checked += delegate { if (!_profileGuard) _settingsFormat = fmt; };
+                _settingsFormatRadios.Add(rb); fmtGrid.Children.Add(rb);
+            }
+            savePanel.Children.Add(fmtGrid);
+            _setOpenFolder = new CheckBox { Content = "Открывать папку с файлами сразу после сохранения", FontSize = 13, Foreground = Ui.Res("TextPrimary"), Margin = new Thickness(0, 13, 0, 0) };
+            savePanel.Children.Add(_setOpenFolder);
             root.Children.Add(SettingsCard("СОХРАНЕНИЕ", "Эти параметры подставляются в диалог сохранения и запоминаются между запусками.", savePanel));
 
             // Служебное
-            StackPanel service = new StackPanel { Orientation = Orientation.Horizontal };
+            WrapPanel service = new WrapPanel { Orientation = Orientation.Horizontal };
             Button openSettings = SettingsButton("Открыть папку настроек", true); openSettings.Margin = new Thickness(0, 0, 8, 0); openSettings.Click += delegate { OpenFolderSafe(AppPaths.SettingsDirectory); };
+            Button export = SettingsButton("Сохранить копию настроек…", true); export.Margin = new Thickness(0, 0, 8, 0); export.Click += delegate { ExportSettingsFile(); };
+            Button import = SettingsButton("Загрузить из файла…", true); import.Margin = new Thickness(0, 0, 8, 0); import.Click += delegate { ImportSettingsFile(); };
             Button reset = SettingsButton("Сбросить настройки", true); reset.Click += delegate { ResetSettingsWithConfirm(); };
-            service.Children.Add(openSettings); service.Children.Add(reset);
-            root.Children.Add(SettingsCard("СЛУЖЕБНОЕ", "Сброс вернёт светлую тему, автопроверку обновлений, стандартную папку и формат PDF. Сканы и журналы не удаляются.", service));
+            service.Children.Add(openSettings); service.Children.Add(export); service.Children.Add(import); service.Children.Add(reset);
+            root.Children.Add(SettingsCard("СЛУЖЕБНОЕ", "Копию настроек можно сохранить в XML и перенести на другой компьютер. Сброс вернёт светлую тему, автопроверку, стандартную папку и PDF; сканы и журналы не удаляются.", service));
 
             StackPanel actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(1, 4, 0, 0) };
             Button save = Ui.PrimaryButton(Ico.ShieldCheck, "Сохранить настройки", 42); save.Width = 210; save.Click += delegate { SaveSettingsFromView(); };
@@ -117,12 +131,16 @@ namespace AISoftScan
             _setThemeDark.IsChecked = _settings.Theme == "Dark";
             _setThemeSystem.IsChecked = _settings.Theme == "System";
             _setAutoUpdate.IsChecked = _settings.AutoCheckUpdates;
+            _setOpenFolder.IsChecked = _settings.OpenFolderAfterSave;
             _setFeedBox.Text = _settings.UpdateFeedUrl ?? string.Empty;
             _setFolderBox.Text = _settings.LastFolder ?? _settings.DefaultFolder;
             string fmt = string.IsNullOrWhiteSpace(_settings.ExportFormat) ? "Pdf" : _settings.ExportFormat;
             if (fmt == "Tiff") fmt = "TIFF"; else fmt = fmt.ToUpperInvariant();
-            for (int i = 0; i < _setFormatBox.Items.Count; i++) if (string.Equals((string)_setFormatBox.Items[i], fmt, StringComparison.OrdinalIgnoreCase)) { _setFormatBox.SelectedIndex = i; break; }
-            if (_setFormatBox.SelectedIndex < 0) _setFormatBox.SelectedIndex = 0;
+            _settingsFormat = fmt;
+            bool previousGuard = _profileGuard;
+            _profileGuard = true;
+            try { foreach (RadioButton rb in _settingsFormatRadios) rb.IsChecked = string.Equals((string)rb.Content, fmt, StringComparison.OrdinalIgnoreCase); }
+            finally { _profileGuard = previousGuard; }
             if (_setStatus != null) _setStatus.Text = string.Empty;
         }
 
@@ -133,16 +151,21 @@ namespace AISoftScan
             string theme = _setThemeDark.IsChecked == true ? "Dark" : (_setThemeSystem.IsChecked == true ? "System" : "Light");
             _settings.Theme = theme;
             _settings.AutoCheckUpdates = _setAutoUpdate.IsChecked == true;
+            _settings.OpenFolderAfterSave = _setOpenFolder.IsChecked == true;
             _settings.UpdateFeedUrl = (_setFeedBox.Text ?? string.Empty).Trim();
             if (!string.IsNullOrWhiteSpace(_settings.UpdateFeedUrl) && !_settings.UpdateFeedUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
                 _setStatus.Text = "Адрес канала должен начинаться с https://"; _setStatus.Foreground = Ui.Res("Danger"); return;
             }
             _settings.LastFolder = string.IsNullOrWhiteSpace(_setFolderBox.Text) ? _settings.DefaultFolder : _setFolderBox.Text.Trim();
-            string f = _setFormatBox.SelectedItem as string ?? "PDF";
+            string f = _settingsFormat ?? "PDF";
             _settings.ExportFormat = f == "PDF" ? "Pdf" : (f == "JPG" ? "Jpg" : (f == "PNG" ? "Png" : "Tiff"));
             _settings.ApplyScanSettings(_scan);
             bool ok = SettingsStore.Save(_settings);
+            if (ok && theme != oldTheme && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AISOFT_NO_LIVE_THEME")))
+            {
+                if (TrySwitchThemeLive()) return;
+            }
             _setStatus.Foreground = ok ? Ui.Res("Success") : Ui.Res("Danger");
             _setStatus.Text = ok ? (theme != oldTheme ? "Сохранено. Новая тема применится после перезапуска." : "Настройки сохранены.") : "Не удалось сохранить настройки.";
             if (ok) ShowToast(theme != oldTheme ? "Настройки сохранены. Перезапустите приложение, чтобы применить тему." : "Настройки сохранены.", ToastKind.Success);
@@ -171,9 +194,85 @@ namespace AISoftScan
         {
             MessageBoxResult r = MessageBox.Show(this, "Сбросить настройки AI Soft Scan к значениям по умолчанию?\n\nТема, автопроверка обновлений, адрес канала, папка и формат сохранения будут сброшены. Сканы и журналы не удаляются.", "Настройки · Сброс", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r != MessageBoxResult.Yes) return;
-            _settings.Theme = "Light"; _settings.AutoCheckUpdates = true; _settings.UpdateFeedUrl = string.Empty; _settings.LastFolder = _settings.DefaultFolder; _settings.ExportFormat = "Pdf";
+            string oldTheme = _settings.Theme;
+            _settings.Theme = "Light"; _settings.AutoCheckUpdates = true; _settings.OpenFolderAfterSave = false; _settings.UpdateFeedUrl = string.Empty; _settings.LastFolder = _settings.DefaultFolder; _settings.ExportFormat = "Pdf";
             SettingsStore.Save(_settings); RefreshSettingsView();
-            ShowToast("Настройки сброшены. Для смены темы перезапустите приложение.", ToastKind.Info);
+            if (oldTheme != "Light" && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AISOFT_NO_LIVE_THEME")) && TrySwitchThemeLive()) return;
+            ShowToast("Настройки сброшены.", ToastKind.Info);
+        }
+
+        private void ExportSettingsFile()
+        {
+            try
+            {
+                Microsoft.Win32.SaveFileDialog dlg = new Microsoft.Win32.SaveFileDialog();
+                dlg.Title = "Сохранить копию настроек AI Soft Scan";
+                dlg.Filter = "Настройки AI Soft Scan (*.xml)|*.xml";
+                dlg.FileName = "AI-Soft-Scan-settings.xml";
+                if (dlg.ShowDialog(this) != true) return;
+                bool ok = SettingsStore.Export(_settings, dlg.FileName);
+                _setStatus.Foreground = ok ? Ui.Res("Success") : Ui.Res("Danger");
+                _setStatus.Text = ok ? "Копия настроек сохранена." : "Не удалось сохранить копию настроек.";
+            }
+            catch (Exception ex) { _setStatus.Text = ex.Message; _setStatus.Foreground = Ui.Res("Danger"); }
+        }
+
+        private void ImportSettingsFile()
+        {
+            try
+            {
+                Microsoft.Win32.OpenFileDialog dlg = new Microsoft.Win32.OpenFileDialog();
+                dlg.Title = "Загрузить настройки AI Soft Scan из файла";
+                dlg.Filter = "Настройки AI Soft Scan (*.xml)|*.xml|Все файлы (*.*)|*.*";
+                if (dlg.ShowDialog(this) != true) return;
+                AppSettings imported = SettingsStore.Import(dlg.FileName);
+                if (imported == null) { _setStatus.Text = "Файл не является корректной копией настроек AI Soft Scan."; _setStatus.Foreground = Ui.Res("Danger"); return; }
+                string oldTheme = _settings.Theme;
+                _settings.Theme = imported.Theme; _settings.AutoCheckUpdates = imported.AutoCheckUpdates; _settings.OpenFolderAfterSave = imported.OpenFolderAfterSave;
+                _settings.UpdateFeedUrl = imported.UpdateFeedUrl; _settings.LastFolder = imported.LastFolder; _settings.ExportFormat = imported.ExportFormat;
+                if (!SettingsStore.Save(_settings)) { _setStatus.Text = "Не удалось сохранить импортированные настройки."; _setStatus.Foreground = Ui.Res("Danger"); return; }
+                RefreshSettingsView();
+                if (_settings.Theme != oldTheme && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AISOFT_NO_LIVE_THEME")) && TrySwitchThemeLive()) return;
+                _setStatus.Text = "Настройки загружены из файла."; _setStatus.Foreground = Ui.Res("Success");
+            }
+            catch (Exception ex) { _setStatus.Text = "Не удалось загрузить настройки: " + ex.Message; _setStatus.Foreground = Ui.Res("Danger"); }
+        }
+
+        /// <summary>Мгновенно применяет тему: создаёт окно с новой палитрой и переносит документ, не завершая приложение.</summary>
+        private bool TrySwitchThemeLive()
+        {
+            if (_isScanning || _isExporting)
+            {
+                ShowToast("Дождитесь окончания операции — затем тема применится автоматически.", ToastKind.Info, "Повторить", delegate { SaveSettingsFromView(); });
+                return false;
+            }
+            try
+            {
+                ThemeLoader.Load(_settings.Theme);
+                MainWindow next = new MainWindow();
+                foreach (PageItem p in _pages) next._pages.Add(p);
+                next._selectedIndex = _selectedIndex;
+                next._documentDirty = _documentDirty;
+                next._isDemoDocument = _isDemoDocument;
+                next._scan = _scan;
+                next.WindowStartupLocation = WindowStartupLocation.Manual;
+                next.Left = Left; next.Top = Top; next.Width = Width; next.Height = Height; next.WindowState = WindowState;
+                Application app = Application.Current;
+                app.ShutdownMode = ShutdownMode.OnLastWindowClose;
+                app.MainWindow = next;
+                next.Show();
+                next.NavigateTo(ViewSettings);
+                next.RefreshSettingsView();
+                next.ShowToast("Тема применена.", ToastKind.Success);
+                _allowClose = true;
+                Close();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ShowToast("Не удалось применить тему на лету: " + ex.Message + ". Перезапустите приложение.", ToastKind.Error);
+                return false;
+            }
         }
     }
 }

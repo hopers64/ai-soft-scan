@@ -241,6 +241,7 @@ namespace AISoftScan
                 if (result.Files.Count == 1) text = "Сохранено: " + Path.GetFileName(result.Files[0]);
                 else text = "Сохранено файлов: " + result.Files.Count + " · " + plan.FormatTitle;
                 ShowToast(text, ToastKind.Success, "Показать в проводнике", delegate { Ui.ShowInExplorer(result.FirstFile); });
+                if (_settings.OpenFolderAfterSave) Ui.ShowInExplorer(result.FirstFile);
                 if (_closeAfterSave)
                 {
                     _closeAfterSave = false;

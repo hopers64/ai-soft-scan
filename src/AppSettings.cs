@@ -114,6 +114,7 @@ namespace AISoftScan
         public string SkippedUpdateVersion = string.Empty;
         public string LastUpdateCheckUtc = string.Empty;
         public string Theme = "Light";
+        public bool OpenFolderAfterSave = false;
 
         [XmlIgnore]
         public string DefaultFolder
@@ -235,6 +236,38 @@ namespace AISoftScan
                 Log.Error("Не удалось сохранить настройки", ex);
                 return false;
             }
+        }
+
+        public static bool Export(AppSettings settings, string path)
+        {
+            try
+            {
+                if (settings == null || string.IsNullOrWhiteSpace(path)) return false;
+                settings.Normalize();
+                XmlSerializer serializer = new XmlSerializer(typeof(AppSettings));
+                using (FileStream fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    serializer.Serialize(fs, settings); fs.Flush(true);
+                }
+                return true;
+            }
+            catch (Exception ex) { Log.Error("Не удалось экспортировать настройки", ex); return false; }
+        }
+
+        public static AppSettings Import(string path)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
+                XmlSerializer serializer = new XmlSerializer(typeof(AppSettings));
+                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    AppSettings s = (AppSettings)serializer.Deserialize(fs);
+                    if (s == null) return null;
+                    s.Normalize(); return s;
+                }
+            }
+            catch (Exception ex) { Log.Error("Не удалось импортировать настройки", ex); return null; }
         }
     }
 }

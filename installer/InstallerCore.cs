@@ -49,7 +49,7 @@ namespace AISoftScan.Setup
     {
         public const string AppExeName = "AI Soft Scan.exe";
         public const string UpdaterExeName = "AISoftScan.Updater.exe";
-        public const string IconFileName = "AISoftScan.2.ico";
+        public const string IconFileName = "AISoftScan.3.ico";
         public const string UninstallerExeName = "unins000.exe";
         public const string DefaultUninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AISoftScan";
         public const string UninstallKeyGuid = "{8D6A2C91-7A8F-4E31-9C6C-2A1D6A9B1F10}";
@@ -169,6 +169,16 @@ namespace AISoftScan.Setup
             if (!string.IsNullOrWhiteSpace(test)) dir = Path.Combine(test, "StartMenu");
             else if (machineWide) dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs");
             else dir = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+            return Path.Combine(dir, "KASOFT-Ai", "AI Soft Scan.lnk");
+        }
+
+        private static string LegacyStartMenuShortcutPath(bool machineWide)
+        {
+            string test = Environment.GetEnvironmentVariable("AISOFT_SCAN_TEST_SHELL_ROOT");
+            string dir;
+            if (!string.IsNullOrWhiteSpace(test)) dir = Path.Combine(test, "StartMenu");
+            else if (machineWide) dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs");
+            else dir = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
             return Path.Combine(dir, "AI Soft Scan.lnk");
         }
 
@@ -268,6 +278,8 @@ namespace AISoftScan.Setup
                     R(75, "Создаём ярлыки и обновляем иконку…");
                     if (CreateShortcut(StartMenuShortcutPath(options.MachineWide), appTarget, installDir, "AI Soft Scan — сканирование документов", iconTarget)) L("Shortcut Start Menu created");
                     else outcome.Warnings.Add("Ярлык в меню «Пуск» не создан: среда запуска запрещает запись в меню. Запускайте «AI Soft Scan.exe» из папки установки.");
+                    TryDelete(LegacyStartMenuShortcutPath(options.MachineWide));
+                    RemoveStalePinnedShortcuts(appTarget, L);
                     if (options.DesktopShortcut)
                     {
                         if (CreateShortcut(DesktopShortcutPath(options.MachineWide), appTarget, installDir, "AI Soft Scan — сканирование документов", iconTarget)) L("Shortcut Desktop created");
@@ -284,7 +296,7 @@ namespace AISoftScan.Setup
                     catch (Exception ex) { outcome.Warnings.Add("Запись в реестр не выполнена: " + ex.Message); L("WARN registry: " + ex.Message); }
                 }
                 R(92, "Обновляем запись программы в системе…");
-                NotifyShellIconChanged();
+                NotifyShellIconChanged(installDir, StartMenuShortcutPath(options.MachineWide), iconTarget);
                 outcome.Success = true;
                 outcome.Message = "AI Soft Scan " + version + " установлен.";
                 R(100, "Установка завершена");
@@ -315,8 +327,10 @@ namespace AISoftScan.Setup
                 if (progress != null) progress("Удаляем ярлыки и записи программы…");
                 if (!options.NoShortcuts)
                 {
-                    TryDelete(StartMenuShortcutPath(options.MachineWide));
-                    TryDelete(DesktopShortcutPath(options.MachineWide));
+            TryDelete(StartMenuShortcutPath(options.MachineWide));
+            TryDelete(LegacyStartMenuShortcutPath(options.MachineWide));
+            try { string folder = Path.GetDirectoryName(StartMenuShortcutPath(options.MachineWide)); if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder) && Directory.GetFileSystemEntries(folder).Length == 0) Directory.Delete(folder); } catch { }
+            TryDelete(DesktopShortcutPath(options.MachineWide));
                 }
                 if (!options.NoRegistry)
                 {
@@ -660,9 +674,67 @@ namespace AISoftScan.Setup
         [DllImport("shell32.dll")]
         private static extern void SHChangeNotify(int eventId, int flags, IntPtr item1, IntPtr item2);
 
-        private static void NotifyShellIconChanged()
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHChangeNotify")]
+        private static extern void SHChangeNotifyPath(int eventId, int flags, string item1, string item2);
+
+        private static void NotifyShellIconChanged(string installDir, string shortcutPath, string iconPath)
         {
             try { SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); } catch { }
+            try { SHChangeNotifyPath(0x00001000, 0x0005, Path.GetDirectoryName(shortcutPath), null); } catch { }
+            try { SHChangeNotifyPath(0x00001000, 0x0005, installDir, null); } catch { }
+            try { SHChangeNotifyPath(0x00002000, 0x0005, shortcutPath, null); } catch { }
+            try { SHChangeNotifyPath(0x00002000, 0x0005, iconPath, null); } catch { }
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo();
+                psi.FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "ie4uinit.exe");
+                psi.Arguments = "-show";
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                Process.Start(psi);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// Убирает старые закреплённые ярлыки «Пуск»/панели задач, которые хранят прежний значок.
+        /// Новый ярлык лежит в папке «KASOFT-Ai» меню «Пуск».
+        /// </summary>
+        private static void RemoveStalePinnedShortcuts(string appTarget, Action<string> log)
+        {
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AISOFT_SCAN_TEST_SHELL_ROOT"))) return;
+            try
+            {
+                string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+                if (string.IsNullOrWhiteSpace(appData)) return;
+                string[] dirs = new string[]
+                {
+                    Path.Combine(appData, @"Microsoft\Internet Explorer\Quick Launch\User Pinned\StartMenu"),
+                    Path.Combine(appData, @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar")
+                };
+                Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+                if (shellType == null) return;
+                dynamic shell = Activator.CreateInstance(shellType);
+                foreach (string dir in dirs)
+                {
+                    if (!Directory.Exists(dir)) continue;
+                    foreach (string lnk in Directory.GetFiles(dir, "*.lnk"))
+                    {
+                        try
+                        {
+                            dynamic sc = shell.CreateShortcut(lnk);
+                            string target = Convert.ToString(sc.TargetPath) ?? string.Empty;
+                            if (string.Equals(Path.GetFileName(target), AppExeName, StringComparison.OrdinalIgnoreCase))
+                            {
+                                File.Delete(lnk);
+                                log("Stale pinned shortcut removed: " + Path.GetFileName(lnk));
+                            }
+                        }
+                        catch { }
+                    }
+                }
+            }
+            catch { }
         }
 
         private static void ScheduleSelfDelete(string runningExe, string installDir)

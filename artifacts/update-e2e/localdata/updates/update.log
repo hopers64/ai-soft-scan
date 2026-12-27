@@ -1,15 +1,15 @@
-2026-12-27 20:41:52.359  [updater] BEGIN token=dabf553cb76a4e79bbec2a5ee237df5a from=1.1.0 to=2.1.0 pid=0 dir=D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install
-2026-12-27 20:41:53.536  [updater] RUN INSTALLER AI-Soft-Scan-Setup-2.1.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1 /DIR="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install" /LOG="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\localdata\updates\install-2.1.0.log"
-2026-12-27 20:41:55.618  [updater] INSTALL exit=0 installedVersion=2.1.0
-2026-12-27 20:41:56.311  [updater] NEW APP started pid=26164
-2026-12-27 20:41:57.769  [updater] HEALTH OK version=2.1.0
-2026-12-27 20:41:57.777  [updater] RESULT status=success message=Обновление до версии 2.1.0 установлено.
-2026-12-27 20:42:00.439  [updater] BEGIN token=c47fb22daeea44efa118961bdfb76599 from=2.1.0 to=2.1.1 pid=0 dir=D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install
-2026-12-27 20:42:00.451  [updater] RUN INSTALLER FakeInstaller.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1 /DIR="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install" /LOG="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\localdata\updates\install-2.1.1.log"
-2026-12-27 20:42:00.635  [updater] INSTALL exit=0 installedVersion=2.1.0
-2026-12-27 20:42:00.641  [updater] ROLLBACK START: Установщик завершился с кодом 0, установленная версия: 2.1.0.
-2026-12-27 20:42:00.643  [updater] RUN INSTALLER AI-Soft-Scan-Setup-2.1.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1 /DIR="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install" /LOG="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\localdata\updates\rollback-2.1.0.log"
-2026-12-27 20:42:03.045  [updater] ROLLBACK INSTALL exit=0 installed=2.1.0
-2026-12-27 20:42:03.060  [updater] RESULT status=rolled_back message=Обновление до версии 2.1.1 не удалось. Восстановлена версия 2.1.0. Причина: Установщик завершился с кодом 0, установленная версия: 2.1.0.
-2026-12-27 20:42:03.752  [updater] LAUNCHED EXISTING pid=21040 with notice
-2026-12-27 20:42:03.752  [updater] ROLLBACK OK version=2.1.0
+2026-12-27 20:53:00.889  [updater] BEGIN token=ee010358ec5545f3bc5e9fa694f0bd3f from=1.1.0 to=2.2.0 pid=0 dir=D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install
+2026-12-27 20:53:02.109  [updater] RUN INSTALLER AI-Soft-Scan-Setup-2.2.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1 /DIR="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install" /LOG="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\localdata\updates\install-2.2.0.log"
+2026-12-27 20:53:04.369  [updater] INSTALL exit=0 installedVersion=2.2.0
+2026-12-27 20:53:05.079  [updater] NEW APP started pid=2296
+2026-12-27 20:53:06.538  [updater] HEALTH OK version=2.2.0
+2026-12-27 20:53:06.543  [updater] RESULT status=success message=Обновление до версии 2.2.0 установлено.
+2026-12-27 20:53:09.593  [updater] BEGIN token=b5edcab41592450e8ab01055441ef68c from=2.2.0 to=2.2.1 pid=0 dir=D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install
+2026-12-27 20:53:09.605  [updater] RUN INSTALLER FakeInstaller.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1 /DIR="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install" /LOG="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\localdata\updates\install-2.2.1.log"
+2026-12-27 20:53:09.801  [updater] INSTALL exit=0 installedVersion=2.2.0
+2026-12-27 20:53:09.808  [updater] ROLLBACK START: Установщик завершился с кодом 0, установленная версия: 2.2.0.
+2026-12-27 20:53:09.809  [updater] RUN INSTALLER AI-Soft-Scan-Setup-2.2.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1 /DIR="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install" /LOG="D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\localdata\updates\rollback-2.2.0.log"
+2026-12-27 20:53:12.042  [updater] ROLLBACK INSTALL exit=0 installed=2.2.0
+2026-12-27 20:53:12.051  [updater] RESULT status=rolled_back message=Обновление до версии 2.2.1 не удалось. Восстановлена версия 2.2.0. Причина: Установщик завершился с кодом 0, установленная версия: 2.2.0.
+2026-12-27 20:53:12.724  [updater] LAUNCHED EXISTING pid=22356 with notice
+2026-12-27 20:53:12.729  [updater] ROLLBACK OK version=2.2.0
