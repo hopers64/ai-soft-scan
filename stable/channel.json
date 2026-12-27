@@ -1,19 +1,19 @@
 {
     "schemaVersion":  1,
     "channel":  "stable",
-    "version":  "2.2.1",
-    "publishedAt":  "2026-12-27T17:17:03Z",
+    "version":  "2.3.0",
+    "publishedAt":  "2026-12-27T17:28:08Z",
     "mandatory":  false,
     "minSupportedVersion":  "1.1.0",
     "installer":  {
-                      "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v2.2.1/AI-Soft-Scan-Setup-2.2.1.exe",
-                      "sha256":  "c30c3c92273a6592c7149d4628781d6948d0458ed986257d54a9702bcf9e04c0",
-                      "size":  664576
+                      "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v2.3.0/AI-Soft-Scan-Setup-2.3.0.exe",
+                      "sha256":  "ff728be677fee34311beec2e0ec3fbd231fdfdb88f517b9ab71bd16f6a0aad40",
+                      "size":  673792
                   },
     "releaseNotes":  [
-                         "Исправлена старая иконка в «Рекомендуем» и меню «Пуск»: новый исполняемый файл KASOFT AI Soft Scan.exe",
-                         "Старый AI Soft Scan.exe и устаревшие ярлыки удаляются, установщик сбрасывает кэш значков Windows",
-                         "Тёмная тема по-прежнему переключается сразу, без перезапуска приложения",
-                         "Все возможности 2.2.0 сохранены: папка KASOFT-Ai, настройки, экспорт копии и импорт"
+                         "Поддержка WIA-сканеров HP, Canon, Pantum, Kayocera/Kyocera и Xerox",
+                         "Выбор нужного сканера, если в системе несколько WIA-устройств, и определение бренда",
+                         "Автоматический откат неподдерживаемых драйвером DPI, цветового режима и области кропа",
+                         "Настройки: список поддерживаемых моделей и переход к проверке оборудования"
                      ]
 }
