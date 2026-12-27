@@ -101,7 +101,7 @@ $argsList = @(
     "/win32icon:$(Join-Path $root 'assets\app.ico')",
     "/resource:$(Join-Path $root 'src\Theme.xaml'),AISoftScan.Theme.xaml",
     "/resource:$(Join-Path $root 'src\UpdatePublicKey.xml'),AISoftScan.UpdatePublicKey.xml",
-    "/resource:$(Join-Path $root '..\fix-kyocera-ma2001w-scanner.ps1'),AISoftScan.Resources.FixScanner.ps1"
+    "/resource:$(Join-Path $root 'fix-kyocera-ma2001w-scanner.ps1'),AISoftScan.Resources.FixScanner.ps1"
 ) + $refs + $sources
 
 Write-Host 'AI Soft Scan: compiling...'

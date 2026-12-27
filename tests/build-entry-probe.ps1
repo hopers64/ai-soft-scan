@@ -20,7 +20,7 @@ $argsList = @(
     "/out:$out",
     "/resource:$(Join-Path $src 'Theme.xaml'),AISoftScan.Theme.xaml",
     "/resource:$(Join-Path $src 'UpdatePublicKey.xml'),AISoftScan.UpdatePublicKey.xml",
-    "/resource:$(Join-Path $project '..\fix-kyocera-ma2001w-scanner.ps1'),AISoftScan.Resources.FixScanner.ps1"
+    "/resource:$(Join-Path $project 'fix-kyocera-ma2001w-scanner.ps1'),AISoftScan.Resources.FixScanner.ps1"
 ) + $refs + $files
 & $csc @argsList
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
