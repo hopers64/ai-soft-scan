@@ -12,7 +12,7 @@ namespace AISoftScan
     public sealed partial class MainWindow
     {
         private RadioButton _setThemeLight, _setThemeDark, _setThemeSystem;
-        private CheckBox _setAutoUpdate, _setOpenFolder;
+        private CheckBox _setAutoUpdate, _setOpenFolder, _setBackgroundUpdate;
         private TextBox _setFeedBox, _setFolderBox;
         private readonly List<RadioButton> _settingsFormatRadios = new List<RadioButton>();
         private string _settingsFormat = "PDF";
@@ -42,6 +42,7 @@ namespace AISoftScan
 
             // Обновления
             _setAutoUpdate = new CheckBox { Content = "Проверять обновления автоматически при запуске и в фоне", FontSize = 13, Foreground = Ui.Res("TextPrimary"), VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 12) };
+            _setBackgroundUpdate = new CheckBox { Content = "Проверять и заранее скачивать обновления при входе в Windows, даже когда приложение закрыто", FontSize = 13, Foreground = Ui.Res("TextPrimary"), VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 12) };
             _setFeedBox = SettingsTextBox("https://…/stable/"); _setFeedBox.Margin = new Thickness(0, 0, 0, 5);
             TextBlock feedHint = Ui.Text("Адрес канала HTTPS. Оставьте пустым — будет использован встроенный GitHub-канал" + (string.IsNullOrWhiteSpace(BuildInfo.DefaultUpdateFeedUrl) ? " (в локальной демо-сборке он не задан)." : ": " + BuildInfo.DefaultUpdateFeedUrl), "Text.Muted");
             feedHint.FontSize = 11.5; feedHint.TextWrapping = TextWrapping.Wrap; feedHint.Margin = new Thickness(1, 0, 0, 10);
@@ -49,7 +50,7 @@ namespace AISoftScan
             Button checkNow = SettingsButton("Проверить обновления сейчас", false); checkNow.Margin = new Thickness(0, 0, 8, 0); checkNow.Click += delegate { SaveSettingsFromView(); OpenUpdateDialog(); };
             Button openLogs = SettingsButton("Папка обновлений", true); openLogs.Click += delegate { OpenFolderSafe(System.IO.Path.Combine(AppPaths.LocalDataDirectory, "updates")); };
             updateActions.Children.Add(checkNow); updateActions.Children.Add(openLogs);
-            StackPanel upd = new StackPanel(); upd.Children.Add(_setAutoUpdate); upd.Children.Add(new TextBlock { Text = "Адрес канала обновлений", FontSize = 12, Foreground = Ui.Res("TextSecondary"), Margin = new Thickness(0, 0, 0, 4) }); upd.Children.Add(_setFeedBox); upd.Children.Add(feedHint); upd.Children.Add(updateActions);
+            StackPanel upd = new StackPanel(); upd.Children.Add(_setAutoUpdate); upd.Children.Add(_setBackgroundUpdate); upd.Children.Add(new TextBlock { Text = "Адрес канала обновлений", FontSize = 12, Foreground = Ui.Res("TextSecondary"), Margin = new Thickness(0, 0, 0, 4) }); upd.Children.Add(_setFeedBox); upd.Children.Add(feedHint); upd.Children.Add(updateActions);
             root.Children.Add(SettingsCard("ОБНОВЛЕНИЯ", "Автопроверка включена по умолчанию. При отключении ручная проверка остаётся доступной в разделе «Обновления».", upd));
 
             // Поддерживаемые устройства
@@ -142,6 +143,7 @@ namespace AISoftScan
             _setThemeDark.IsChecked = _settings.Theme == "Dark";
             _setThemeSystem.IsChecked = _settings.Theme == "System";
             _setAutoUpdate.IsChecked = _settings.AutoCheckUpdates;
+            _setBackgroundUpdate.IsChecked = _settings.BackgroundUpdateCheck;
             _setOpenFolder.IsChecked = _settings.OpenFolderAfterSave;
             _setFeedBox.Text = _settings.UpdateFeedUrl ?? string.Empty;
             _setFolderBox.Text = _settings.LastFolder ?? _settings.DefaultFolder;
@@ -162,6 +164,20 @@ namespace AISoftScan
             string theme = _setThemeDark.IsChecked == true ? "Dark" : (_setThemeSystem.IsChecked == true ? "System" : "Light");
             _settings.Theme = theme;
             _settings.AutoCheckUpdates = _setAutoUpdate.IsChecked == true;
+            bool oldBackground = _settings.BackgroundUpdateCheck;
+            bool newBackground = _setBackgroundUpdate.IsChecked == true;
+            if (newBackground != oldBackground)
+            {
+                string taskError;
+                if (!BackgroundUpdateTask.Apply(newBackground, out taskError))
+                {
+                    _setBackgroundUpdate.IsChecked = oldBackground;
+                    _setStatus.Text = "Не удалось настроить фоновую задачу: " + taskError;
+                    _setStatus.Foreground = Ui.Res("Danger");
+                    return;
+                }
+                _settings.BackgroundUpdateCheck = newBackground;
+            }
             _settings.OpenFolderAfterSave = _setOpenFolder.IsChecked == true;
             _settings.UpdateFeedUrl = (_setFeedBox.Text ?? string.Empty).Trim();
             if (!string.IsNullOrWhiteSpace(_settings.UpdateFeedUrl) && !_settings.UpdateFeedUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
@@ -206,7 +222,9 @@ namespace AISoftScan
             MessageBoxResult r = MessageBox.Show(this, "Сбросить настройки AI Soft Scan к значениям по умолчанию?\n\nТема, автопроверка обновлений, адрес канала, папка и формат сохранения будут сброшены. Сканы и журналы не удаляются.", "Настройки · Сброс", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r != MessageBoxResult.Yes) return;
             string oldTheme = _settings.Theme;
-            _settings.Theme = "Light"; _settings.AutoCheckUpdates = true; _settings.OpenFolderAfterSave = false; _settings.UpdateFeedUrl = string.Empty; _settings.LastFolder = _settings.DefaultFolder; _settings.ExportFormat = "Pdf";
+            string ignoredTaskError;
+            if (_settings.BackgroundUpdateCheck) BackgroundUpdateTask.Apply(false, out ignoredTaskError);
+            _settings.Theme = "Light"; _settings.AutoCheckUpdates = true; _settings.BackgroundUpdateCheck = false; _settings.OpenFolderAfterSave = false; _settings.UpdateFeedUrl = string.Empty; _settings.LastFolder = _settings.DefaultFolder; _settings.ExportFormat = "Pdf";
             SettingsStore.Save(_settings); RefreshSettingsView();
             if (oldTheme != "Light" && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AISOFT_NO_LIVE_THEME")) && TrySwitchThemeLive()) return;
             ShowToast("Настройки сброшены.", ToastKind.Info);

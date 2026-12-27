@@ -8,25 +8,25 @@ using System.Reflection;
 [assembly: AssemblyProduct("AI Soft Scan")]
 [assembly: AssemblyCopyright("© 2026 KASOFT-Ai. Колычев А.А.")]
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("2.3.1.0")]
-[assembly: AssemblyFileVersion("2.3.1.0")]
-[assembly: AssemblyInformationalVersion("2.3.1")]
+[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyFileVersion("2.4.0.0")]
+[assembly: AssemblyInformationalVersion("2.4.0")]
 
 namespace AISoftScan
 {
     public static class BuildInfo
     {
-        public const string Version = "2.3.1";
+        public const string Version = "2.4.0";
         public const string Channel = "stable";
-        public const string Title = "AI Soft Scan 2.3.1";
+        public const string Title = "AI Soft Scan 2.4.0";
         public const string Publisher = "KASOFT-Ai";
         public const string DefaultUpdateFeedUrl = "";
         public static readonly string[] ReleaseNotes = new string[]
         {
-            "Обновление запускается прямо из окна «Обновления»: кнопка «Обновить до версии» без перехода к верхней плашке",
-            "Загрузка с прогресс-баром и отменой прямо в окне обновлений, затем «Перезапустить и установить»",
-            "При установке приложение само закрывается, показывает окно прогресса и запускает новую версию",
-            "Все возможности 2.3.0 сохранены: WIA HP, Canon, Pantum, Kayocera/Kyocera, Xerox"
+            "Перетаскивание страниц мышью для изменения порядка ленты",
+            "Новые форматы: B5, Legal, фото 10×15 и 13×18, визитка 90×50; выравнивание перекоса до ±8°",
+            "Фоновая задача Windows: при входе проверяет и заранее скачивает проверенное обновление, даже когда приложение закрыто",
+            "Настройка фоновой задачи в разделе «Обновления»"
         };
     }
 }

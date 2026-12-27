@@ -114,7 +114,7 @@ namespace AISoftScan
             return var;
         }
 
-        /// <summary>Выравнивает перекос ±4° и обрезает белые поля. Возвращает исходное изображение, если контент не найден.</summary>
+        /// <summary>Выравнивает перекос ±8° и обрезает белые поля. Возвращает исходное изображение, если контент не найден.</summary>
         public static BitmapSource AutoCropDeskew(BitmapSource source, out double appliedAngle)
         {
             appliedAngle = 0;
@@ -122,7 +122,7 @@ namespace AISoftScan
             BitmapSource small = PrepareSmall(source, 360);
             int minX = 0, maxX = -1, minY = 0, maxY = -1;
             double bestScore = -1; double bestAngle = 0;
-            for (double a = -4.0; a <= 4.01; a += 1.0)
+            for (double a = -8.0; a <= 8.01; a += 1.0)
             {
                 double score = SkewScore(small, a, out minX, out maxX, out minY, out maxY);
                 if (score > bestScore) { bestScore = score; bestAngle = a; }

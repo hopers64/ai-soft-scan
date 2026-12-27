@@ -46,8 +46,13 @@ namespace AISoftScan
         public static readonly PaperFormat A5 = new PaperFormat("A5", "A5", 148.0, 210.0);
         public static readonly PaperFormat A6 = new PaperFormat("A6", "A6", 105.0, 148.0);
         public static readonly PaperFormat Letter = new PaperFormat("Letter", "Letter", 215.9, 279.4);
+        public static readonly PaperFormat B5 = new PaperFormat("B5", "B5", 176.0, 250.0);
+        public static readonly PaperFormat Legal = new PaperFormat("Legal", "Legal", 215.9, 355.6);
+        public static readonly PaperFormat Photo10x15 = new PaperFormat("Photo10x15", "10×15", 100.0, 150.0);
+        public static readonly PaperFormat Photo13x18 = new PaperFormat("Photo13x18", "13×18", 130.0, 180.0);
+        public static readonly PaperFormat Card90x50 = new PaperFormat("Card90x50", "90×50", 90.0, 50.0);
 
-        public static readonly PaperFormat[] All = new PaperFormat[] { A4, A5, A6, Letter };
+        public static readonly PaperFormat[] All = new PaperFormat[] { A4, A5, A6, B5, Letter, Legal, Photo10x15, Photo13x18, Card90x50 };
 
         public static PaperFormat Get(string id)
         {

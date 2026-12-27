@@ -115,6 +115,7 @@ namespace AISoftScan
         public string LastUpdateCheckUtc = string.Empty;
         public string Theme = "Light";
         public bool OpenFolderAfterSave = false;
+        public bool BackgroundUpdateCheck = false;
 
         [XmlIgnore]
         public string DefaultFolder

@@ -814,6 +814,27 @@ namespace AISoftScan
                 b.Click += delegate { SelectPage(index); };
                 b.ContextMenu = BuildPageContextMenu(index);
                 b.ContextMenuOpening += delegate(object s, ContextMenuEventArgs args) { args.Handled = false; };
+                Point dragStart = new Point();
+                b.PreviewMouseLeftButtonDown += delegate(object s, System.Windows.Input.MouseButtonEventArgs e) { dragStart = e.GetPosition(null); };
+                b.PreviewMouseMove += delegate(object s, System.Windows.Input.MouseEventArgs e)
+                {
+                    if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed || _isScanning || _isExporting) return;
+                    Point pos = e.GetPosition(null);
+                    if (Math.Abs(pos.X - dragStart.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(pos.Y - dragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+                    DragDrop.DoDragDrop(b, new DataObject("AISoftScanPageIndex", index), DragDropEffects.Move);
+                };
+                b.AllowDrop = true;
+                b.DragOver += delegate(object s, DragEventArgs e)
+                {
+                    e.Effects = e.Data.GetDataPresent("AISoftScanPageIndex") ? DragDropEffects.Move : DragDropEffects.None;
+                    e.Handled = true;
+                };
+                b.Drop += delegate(object s, DragEventArgs e)
+                {
+                    object raw = e.Data.GetData("AISoftScanPageIndex");
+                    if (raw is int && _previewBitmapStored == null) MovePageTo((int)raw, index);
+                    e.Handled = true;
+                };
                 _filmStrip.Children.Add(b);
             }
             Button add = new Button();

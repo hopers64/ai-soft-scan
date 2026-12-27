@@ -209,6 +209,22 @@ namespace AISoftScan
             ShowToast("Вставлена пустая страница.", ToastKind.Info);
         }
 
+        internal void MovePageTo(int from, int target)
+        {
+            if (_previewBitmapStored != null || _isScanning || _isExporting || from < 0 || from >= _pages.Count) return;
+            if (target < 0) target = 0; if (target >= _pages.Count) target = _pages.Count - 1;
+            if (from == target) return;
+            PushUndoSnapshot();
+            PageItem item = _pages[from];
+            _pages.RemoveAt(from);
+            int insert = Math.Max(0, Math.Min(target, _pages.Count));
+            _pages.Insert(insert, item);
+            _selectedIndex = insert;
+            MarkDocumentChanged();
+            RefreshViewerForSelection();
+            ShowToast("Страница " + (from + 1) + " перемещена на позицию " + (insert + 1) + ".", ToastKind.Info);
+        }
+
         private void ReplaceSelectedImage(BitmapSource image, string toast)
         {
             PageItem p = _pages[_selectedIndex];

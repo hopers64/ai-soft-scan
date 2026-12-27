@@ -19,6 +19,13 @@ namespace AISoftScan
             Mutex mutex = null;
             try
             {
+                if (args != null)
+                {
+                    foreach (string a in args)
+                    {
+                        if (string.Equals(a, "--background-update-check", StringComparison.OrdinalIgnoreCase)) return BackgroundUpdateRunner.Run();
+                    }
+                }
                 string mutexName = "Local\\AISoft.Scan.SingleInstance";
                 string testMutexSuffix = Environment.GetEnvironmentVariable("AISOFT_SCAN_TEST_MUTEX_SUFFIX");
                 if (!string.IsNullOrWhiteSpace(testMutexSuffix)) mutexName += "." + testMutexSuffix.Trim();
