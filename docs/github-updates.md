@@ -129,6 +129,17 @@ Invoke-WebRequest $m.installer.url -OutFile $file
 
 Установите приложение из **GitHub Release** (не из старой локальной сборки). В окне «Обновления» адрес канала должен быть `https://OWNER.github.io/REPO/stable/`; он вшит в сборку workflow. При запуске приложение само проверит канал.
 
+Полный сквозной сценарий обновления можно прогнать не только через локальный `DemoUpdate.cmd`, но и через публичный GitHub-канал (на обычном ПК с доступным Schannel/.NET HTTPS):
+
+```powershell
+$env:AISOFT_E2E_PUBLIC_FEED = 'https://OWNER.github.io/REPO/stable/'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\build-integration.ps1
+.\tests\bin\UpdateIntegration.exe
+Remove-Item Env:\AISOFT_E2E_PUBLIC_FEED
+```
+
+Тест установит baseline 1.1.0, скачает подписанный манифест с GitHub Pages, проверит RSA-подпись, скачает установщик по ссылке GitHub Release, сверит SHA-256, выполнит обновление, health-check, откат и удаление. В изолированной среде DSH этот прогон может быть недоступен: там .NET Framework/Schannel возвращает `SEC_E_NO_CREDENTIALS` на любой внешний HTTPS (при этом `gh` и GitHub API работают). Это ограничение среды, а не канала.
+
 Для следующего релиза:
 
 1. Поднять `version` и `notes` в `version.json` (например, `1.2.1`).

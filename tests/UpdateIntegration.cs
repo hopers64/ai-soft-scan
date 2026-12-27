@@ -180,7 +180,9 @@ namespace AISoftScan.Tests
             bool registryWritable = ProbeRegistryWritable(regRoot);
             if (!registryWritable) Console.WriteLine("  NOTE  HKCU\\Software write is denied by this sandbox; registry write assertions will be reported as skipped.");
             int feedPort = 8791;
-            string feedUrl = "http://127.0.0.1:" + feedPort + "/stable/";
+            string publicFeed = Environment.GetEnvironmentVariable("AISOFT_E2E_PUBLIC_FEED");
+            bool usePublicFeed = !string.IsNullOrWhiteSpace(publicFeed);
+            string feedUrl = usePublicFeed ? publicFeed.Trim() : ("http://127.0.0.1:" + feedPort + "/stable/");
             Environment.SetEnvironmentVariable("AISOFT_SCAN_UPDATE_FEED", feedUrl);
             Process feedProc = null;
             try
@@ -225,12 +227,15 @@ namespace AISoftScan.Tests
                 Check(File.Exists(cacheBase), "Установщик 1.1.0 сохранён в кэше для отката");
                 Check(File.Exists(cacheBase) && UpdateHash.EqualsHex(UpdateHash.Sha256File(cacheBase), UpdateHash.Sha256File(baseSetup)), "Кэш отката совпадает с исходным установщиком");
 
-                Console.WriteLine("\n[2] Локальный HTTP-канал, подпись, загрузка 1.2.0");
-                ProcessStartInfo fpsi = new ProcessStartInfo(feedExe, "\"" + demoFeed + "\" " + feedPort + " 240");
-                fpsi.UseShellExecute = false;
-                fpsi.CreateNoWindow = true;
-                fpsi.WorkingDirectory = Path.GetDirectoryName(feedExe);
-                feedProc = Process.Start(fpsi);
+                Console.WriteLine(usePublicFeed ? "\n[2] Публичный HTTPS-канал GitHub Pages, подпись, загрузка 1.2.0" : "\n[2] Локальный HTTP-канал, подпись, загрузка 1.2.0");
+                if (!usePublicFeed)
+                {
+                    ProcessStartInfo fpsi = new ProcessStartInfo(feedExe, "\"" + demoFeed + "\" " + feedPort + " 240");
+                    fpsi.UseShellExecute = false;
+                    fpsi.CreateNoWindow = true;
+                    fpsi.WorkingDirectory = Path.GetDirectoryName(feedExe);
+                    feedProc = Process.Start(fpsi);
+                }
                 UpdateCheckResult check = null;
                 for (int i = 0; i < 30; i++)
                 {
