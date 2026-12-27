@@ -1,0 +1,16 @@
+# Промежуточные и тестовые артефакты сборки
+obj/
+tests/bin/
+tools/bin/
+.signing/
+private-key.xml
+*.private-key.xml
+release/github-pages/
+dist/
+release/bundle/
+release/demo-feed/
+release/AI-Soft-Scan-*.exe
+release/AI-Soft-Scan-*.zip
+release/release-info.txt
+*.user
+*.suo

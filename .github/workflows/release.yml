@@ -1,0 +1,147 @@
+name: Release and update feed
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      min_supported_version:
+        description: 'minSupportedVersion for this manifest'
+        required: true
+        default: '1.1.0'
+        type: string
+      mandatory:
+        description: 'Mark this update as mandatory'
+        required: false
+        default: false
+        type: boolean
+      feed_url:
+        description: 'Optional full HTTPS feed URL override, e.g. https://dl.example.com/aisoftscan/stable/'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      AISOFT_UPDATE_SIGNING_KEY_XML: ${{ secrets.AISOFT_UPDATE_SIGNING_KEY_XML }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version, release tag and feed URL
+        id: meta
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = Get-Content version.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          $version = [string]$ver.version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "version.json has invalid version: $version" }
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag $env:GITHUB_REF_NAME does not match version.json v$version" }
+          }
+          $owner = $env:GITHUB_REPOSITORY_OWNER
+          $repo = $env:GITHUB_REPOSITORY
+          $name = $repo.Substring($owner.Length + 1)
+          $feed = "${{ inputs.feed_url }}"
+          if ([string]::IsNullOrWhiteSpace($feed)) { $feed = [string]$ver.updateFeedUrl }
+          if ([string]::IsNullOrWhiteSpace($feed)) {
+            if ($name -ieq "$owner.github.io") { $feed = "https://$owner.github.io/stable/" }
+            else { $feed = "https://$owner.github.io/$name/stable/" }
+          }
+          if ($feed -notmatch '^https://') { throw 'Feed URL must start with https://' }
+          if (-not $feed.EndsWith('/')) { $feed += '/' }
+          $assetUrl = "https://github.com/$owner/$name/releases/download/v$version/AI-Soft-Scan-Setup-$version.exe"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+          "feed_url=$feed" >> $env:GITHUB_OUTPUT
+          "asset_url=$assetUrl" >> $env:GITHUB_OUTPUT
+          Write-Host "Release v$version; update feed $feed; asset $assetUrl"
+
+      - name: Build, sign and package
+        shell: pwsh
+        env:
+          AISOFT_BUILD_FEED_URL: ${{ steps.meta.outputs.feed_url }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $expected = $env:AISOFT_BUILD_FEED_URL.TrimEnd('/') + '/'
+          if (-not (Select-String -LiteralPath .\src\BuildInfo.g.cs -SimpleMatch $expected -Quiet)) { throw 'Default update feed URL was not embedded into BuildInfo.g.cs' }
+
+      - name: Core tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\build-tests.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\tests\bin\AISoftScan.Tests.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish GitHub Release assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $version = "${{ steps.meta.outputs.version }}"
+          $setup = "release\AI-Soft-Scan-Setup-$version.exe"
+          $zip = "release\AI-Soft-Scan-$version-portable.zip"
+          if (-not (Test-Path -LiteralPath $setup)) { throw "Missing asset: $setup" }
+          if (-not (Test-Path -LiteralPath $zip)) { throw "Missing asset: $zip" }
+          $notesPath = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          $notes = (Get-Content version.json -Raw -Encoding UTF8 | ConvertFrom-Json).notes
+          [System.IO.File]::WriteAllLines($notesPath, [string[]]$notes, (New-Object System.Text.UTF8Encoding($false)))
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $tag exists; uploading/replacing assets."
+            gh release upload $tag $setup $zip --clobber
+          } else {
+            Write-Host "Creating release $tag."
+            gh release create $tag $setup $zip --title "AI Soft Scan $version" --notes-file $notesPath --latest
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build signed GitHub Pages update feed
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          RELEASE_ASSET_URL: ${{ steps.meta.outputs.asset_url }}
+          MIN_SUPPORTED: ${{ inputs.min_supported_version || '1.1.0' }}
+          MANDATORY: ${{ inputs.mandatory || 'false' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $site = Join-Path (Get-Location) 'release\github-pages'
+          $installer = "release\AI-Soft-Scan-Setup-$($env:RELEASE_VERSION).exe"
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\publish-github-pages.ps1 -Version $env:RELEASE_VERSION -InstallerPath $installer -ReleaseAssetUrl $env:RELEASE_ASSET_URL -SiteDir $site -BaseVersion $env:MIN_SUPPORTED -Mandatory $env:MANDATORY
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path -LiteralPath (Join-Path $site 'stable\channel.json'))) { throw 'Signed channel.json was not generated.' }
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: release/github-pages
+
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

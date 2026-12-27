@@ -1,0 +1,7 @@
+19:22:12.423 Install start version=1.1.0 dir=D:\deepseek\общие вопросы\AISoftScan\release\bundle\AI Soft Scan 1.1.0\AI Soft Scan silent=True update=False
+19:22:12.469 Payload copied: app=326656 updater=61952
+19:22:12.469 Uninstaller copied
+19:22:12.471 WARN cache: Отказано в доступе по пути "C:\Users\Артем\AppData\Local\AISoft\Scan\updates\cache".
+19:22:13.216 WARN registry: Отказано в доступе к разделу реестра "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\AISoftScan".
+19:22:13.217 WARN fallback install directory used: D:\deepseek\общие вопросы\AISoftScan\release\bundle\AI Soft Scan 1.1.0\AI Soft Scan
+19:22:13.217 Install success, warnings=5

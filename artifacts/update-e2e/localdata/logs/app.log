@@ -1,0 +1,17 @@
+2026-12-27 19:59:32.183  UPDATE health confirmed for token c00890e7299d4b9a8bebe7d63742d484 version 1.2.0
+2026-12-27 19:59:32.289  ERROR Поиск WIA-сканера: WiaException: Windows не разрешила доступ к сканеру (WIA: доступ запрещён). Проверьте службу WIA и права пользователя.
+   в AISoftScan.WiaService.ListDevices()
+   в System.Threading.Tasks.Task`1.InnerInvoke()
+   в System.Threading.Tasks.Task.Execute()
+--- Конец трассировка стека из предыдущего расположения, где возникло исключение ---
+   в System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()
+   в System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(Task task)
+   в AISoftScan.MainWindow.<ProbeDevicesAsync>d__33.MoveNext()
+2026-12-27 19:59:38.660  ERROR Поиск WIA-сканера: WiaException: Windows не разрешила доступ к сканеру (WIA: доступ запрещён). Проверьте службу WIA и права пользователя.
+   в AISoftScan.WiaService.ListDevices()
+   в System.Threading.Tasks.Task`1.InnerInvoke()
+   в System.Threading.Tasks.Task.Execute()
+--- Конец трассировка стека из предыдущего расположения, где возникло исключение ---
+   в System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()
+   в System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(Task task)
+   в AISoftScan.MainWindow.<ProbeDevicesAsync>d__33.MoveNext()

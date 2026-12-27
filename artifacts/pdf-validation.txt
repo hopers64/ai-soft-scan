@@ -1,0 +1,21 @@
+PDF: multi.pdf; pages=3; encrypted=False
+Title: Отсканированный документ | Author: Колычев А.А. / AI Soft | Producer: AI Soft Scan 1.2.0
+  page 1: MediaBox=595.20x841.92 pt; image=2480x3508 /DeviceRGB /DCTDecode bytes=437925
+           decoded RGB (2480, 3508)
+  page 2: MediaBox=595.20x841.92 pt; image=2480x3508 /DeviceGray /FlateDecode bytes=8699840
+           decoded L (2480, 3508)
+  page 3: MediaBox=595.20x841.92 pt; image=2480x3508 /DeviceGray /FlateDecode bytes=8699840
+           decoded L (2480, 3508)
+PDF VALIDATION OK
+PDF: single.pdf; pages=1; encrypted=False
+Title: Отсканированный документ | Author: Колычев А.А. / AI Soft | Producer: AI Soft Scan 1.2.0
+  page 1: MediaBox=595.20x841.92 pt; image=2480x3508 /DeviceRGB /DCTDecode bytes=437925
+           decoded RGB (2480, 3508)
+PDF VALIDATION OK
+PDF: rotated.pdf; pages=2; encrypted=False
+Title: Отсканированный документ | Author: Колычев А.А. / AI Soft | Producer: AI Soft Scan 1.2.0
+  page 1: MediaBox=841.92x595.20 pt; image=3508x2480 /DeviceRGB /DCTDecode bytes=432683
+           decoded RGB (3508, 2480)
+  page 2: MediaBox=595.20x841.92 pt; image=2480x3508 /DeviceGray /FlateDecode bytes=8699840
+           decoded L (2480, 3508)
+PDF VALIDATION OK
