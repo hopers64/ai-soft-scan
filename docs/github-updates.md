@@ -42,7 +42,7 @@ git push -u origin main
 В настройках репозитория:
 
 - **Settings → Actions → General → Workflow permissions:** `Read and write permissions` (workflow также объявляет `contents: write`, `pages: write`, `id-token: write`).
-- **Settings → Pages → Build and deployment → Source:** `GitHub Actions`. Workflow использует `actions/configure-pages` с `enablement: true`, но если организация запрещает автоматическое включение, выберите источник вручную.
+- **Settings → Pages → Build and deployment → Source:** `Deploy from a branch`, ветка **`gh-pages`**, папка **`/ (root)`**. Workflow сам обновляет ветку `gh-pages` (содержимое `release/github-pages`: `stable/channel.json`, `.sig`, `index.html`) и пушит её через `GITHUB_TOKEN`. Ветка `gh-pages` создаётся при первой публикации; для нового репозитория её можно создать пустым коммитом или запустить workflow дважды после появления ветки. Такой способ не зависит от ограничений окружения `github-pages`, которые обычно запрещают деплой из тегов.
 - Если для окружения `github-pages` включено ручное подтверждение, подтвердите первый деплой.
 
 ## 3. Добавить ключ подписи в секрет GitHub
