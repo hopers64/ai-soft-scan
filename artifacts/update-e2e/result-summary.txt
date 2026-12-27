@@ -1,3 +1,3 @@
 E2E PASSED: 42 passed, 0 failed
-base 1.1.0 -> update 2.4.0 success -> rollback 2.4.1 to 2.4.0 -> uninstall
-updater token1=540dbb11b11d4a0d8b7a5eeb05af2360 token2=0ab3d310ae3e46709d67f37031144f48
+base 1.1.0 -> update 2.5.0 success -> rollback 2.5.1 to 2.5.0 -> uninstall
+updater token1=df8c9193852e4bb8bf97733e816463f3 token2=fa58e3a34a2d4f7791d0ff1ed424bc40

@@ -47,6 +47,7 @@ namespace AISoftScan
         private Button _btnMoveLeft;
         private Button _btnMoveRight;
         private Button _btnDelete;
+        private Button _btnPrint;
         private StackPanel _settingsPanel;
 
         private readonly List<RadioButton> _dpiRadios = new List<RadioButton>();
@@ -122,6 +123,10 @@ namespace AISoftScan
             _btnDelete = Ui.IconButton(Ico.Trash, "Удалить страницу (Delete)", true);
             _btnDelete.Click += delegate { DeleteSelectedPage(); };
             tools.Children.Add(_btnDelete);
+            tools.Children.Add(Ui.Separator(4, 9));
+            _btnPrint = Ui.IconButton(Ico.Printer, "Печать документа (Ctrl+P)");
+            _btnPrint.Click += delegate { PrintCurrentDocument(); };
+            tools.Children.Add(_btnPrint);
 
             // Область просмотра и наложенные состояния
             Grid viewerHost = new Grid();
@@ -761,6 +766,7 @@ namespace AISoftScan
             if (_btnRotateLeft != null) _btnRotateLeft.IsEnabled = hasSelected;
             if (_btnRotateRight != null) _btnRotateRight.IsEnabled = hasSelected;
             if (_btnDelete != null) _btnDelete.IsEnabled = hasSelected;
+            if (_btnPrint != null) _btnPrint.IsEnabled = idle && _previewBitmapStored == null && _pages.Count > 0;
             if (_btnMoveLeft != null) _btnMoveLeft.IsEnabled = hasSelected && _selectedIndex > 0;
             if (_btnMoveRight != null) _btnMoveRight.IsEnabled = hasSelected && _selectedIndex < _pages.Count - 1;
             if (_deviceRefreshButton != null) _deviceRefreshButton.IsEnabled = idle && !_deviceProbeBusy;

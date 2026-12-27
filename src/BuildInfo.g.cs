@@ -8,25 +8,24 @@ using System.Reflection;
 [assembly: AssemblyProduct("AI Soft Scan")]
 [assembly: AssemblyCopyright("© 2026 KASOFT-Ai. Колычев А.А.")]
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("2.4.0.0")]
-[assembly: AssemblyFileVersion("2.4.0.0")]
-[assembly: AssemblyInformationalVersion("2.4.0")]
+[assembly: AssemblyVersion("2.5.0.0")]
+[assembly: AssemblyFileVersion("2.5.0.0")]
+[assembly: AssemblyInformationalVersion("2.5.0")]
 
 namespace AISoftScan
 {
     public static class BuildInfo
     {
-        public const string Version = "2.4.0";
+        public const string Version = "2.5.0";
         public const string Channel = "stable";
-        public const string Title = "AI Soft Scan 2.4.0";
+        public const string Title = "AI Soft Scan 2.5.0";
         public const string Publisher = "KASOFT-Ai";
         public const string DefaultUpdateFeedUrl = "";
         public static readonly string[] ReleaseNotes = new string[]
         {
-            "Перетаскивание страниц мышью для изменения порядка ленты",
-            "Новые форматы: B5, Legal, фото 10×15 и 13×18, визитка 90×50; выравнивание перекоса до ±8°",
-            "Фоновая задача Windows: при входе проверяет и заранее скачивает проверенное обновление, даже когда приложение закрыто",
-            "Настройка фоновой задачи в разделе «Обновления»"
+            "Печать документа: кнопка на панели и Ctrl+P, системный диалог выбора принтера Windows",
+            "Печать всех страниц документа с сохранением пропорций на любом установленном принтере",
+            "Все возможности 2.4.0 сохранены: перетаскивание страниц, новые форматы, фоновая задача обновлений"
         };
     }
 }

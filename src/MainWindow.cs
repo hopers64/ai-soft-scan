@@ -671,6 +671,12 @@ namespace AISoftScan
                 StartSaveFlow();
                 return;
             }
+            if (ctrl && e.Key == Key.P && _activeView == ViewScanner)
+            {
+                e.Handled = true;
+                PrintCurrentDocument();
+                return;
+            }
             if (e.Key == Key.F5)
             {
                 if (_activeView == ViewDiagnostics && !_diagnosticsRunning) { Dispatcher.BeginInvoke(new Action(async delegate { await RunDiagnosticsAsync(); })); e.Handled = true; }

@@ -269,5 +269,19 @@ namespace AISoftScan
             RefreshViewerForSelection();
             ShowToast("Удалено пустых страниц: " + blanks.Count + ".", ToastKind.Info, "Отменить", delegate { UndoLastAction(); });
         }
+
+        internal void PrintCurrentDocument()
+        {
+            if (_pages.Count == 0 || _isScanning || _isExporting || _previewBitmapStored != null) return;
+            try
+            {
+                if (PrintService.Print(_pages.ToArray())) ShowToast("Документ отправлен на печать: " + _pages.Count + " стр.", ToastKind.Success);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Печать документа", ex);
+                ShowToast("Не удалось напечатать документ: " + ex.Message, ToastKind.Error);
+            }
+        }
     }
 }

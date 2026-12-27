@@ -10,7 +10,7 @@ $src = Join-Path $project 'src'
 $files = @(Get-ChildItem -LiteralPath $src -Filter '*.cs' | Where-Object { $_.Name -ne 'Program.cs' } | Sort-Object Name | ForEach-Object { $_.FullName })
 $files += @((Join-Path $testsRoot 'TestSupport.cs'), (Join-Path $testsRoot 'UiHarness.cs'))
 $refs = @(
-    "/r:$fx\PresentationFramework.dll", "/r:$fx\PresentationCore.dll", "/r:$fx\WindowsBase.dll",
+    "/r:$fx\PresentationFramework.dll", "/r:$fx\PresentationCore.dll", "/r:$fx\WindowsBase.dll", "/r:$fx\ReachFramework.dll",
     '/r:System.Xaml.dll', '/r:System.Xml.dll', '/r:System.Management.dll', '/r:System.ServiceProcess.dll',
     '/r:Microsoft.CSharp.dll', '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.Runtime.Serialization.dll'
 )

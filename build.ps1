@@ -84,6 +84,7 @@ $genPath = Join-Path $root 'src\BuildInfo.g.cs'
 $sources = @(Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.cs' | Sort-Object Name | ForEach-Object { $_.FullName })
 $refs = @(
     "/r:$fx\PresentationFramework.dll",
+    "/r:$fx\ReachFramework.dll",
     "/r:$fx\PresentationCore.dll",
     "/r:$fx\WindowsBase.dll",
     '/r:System.Xaml.dll',
