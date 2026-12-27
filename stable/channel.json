@@ -2,13 +2,13 @@
     "schemaVersion":  1,
     "channel":  "stable",
     "version":  "1.2.0",
-    "publishedAt":  "2026-12-27T16:11:48Z",
+    "publishedAt":  "2026-12-27T16:14:27Z",
     "mandatory":  false,
     "minSupportedVersion":  "1.1.0",
     "installer":  {
                       "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v1.2.0/AI-Soft-Scan-Setup-1.2.0.exe",
-                      "sha256":  "f6c5176aef951b2fddbec0abe4966e95e587dc4c4877adab82dd8eeef689e0be",
-                      "size":  549376
+                      "sha256":  "d533f528717c8a1182d8e471040431bcf6199e6a50da89d2b1f1a2fceed885ec",
+                      "size":  551424
                   },
     "releaseNotes":  [
                          "Новый интерфейс: светлая документная тема, синий акцент, спокойная типографика",
