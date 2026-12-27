@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Force -Path $bin | Out-Null
 $src = Join-Path $project 'src'
 $files = @(
     (Join-Path $src 'BuildInfo.g.cs'),
-    (Join-Path $src 'Models.cs'), (Join-Path $src 'AppSettings.cs'), (Join-Path $src 'Imaging.cs'),
+    (Join-Path $src 'Models.cs'), (Join-Path $src 'DeviceCatalog.cs'), (Join-Path $src 'AppSettings.cs'), (Join-Path $src 'Imaging.cs'),
     (Join-Path $src 'PdfWriter.cs'), (Join-Path $src 'ExportService.cs'), (Join-Path $src 'Wia.cs'),
     (Join-Path $src 'Diagnostics.cs'), (Join-Path $src 'UpdateCore.cs'), (Join-Path $src 'UpdateService.cs'),
     (Join-Path $testsRoot 'TestSupport.cs'), (Join-Path $testsRoot 'CoreTests.cs')

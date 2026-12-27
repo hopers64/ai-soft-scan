@@ -3,30 +3,30 @@ using System.Runtime.InteropServices;
 using System.Reflection;
 
 [assembly: AssemblyTitle("AI Soft Scan")]
-[assembly: AssemblyDescription("Сканирование документов для Kayocera MA2001w")]
+[assembly: AssemblyDescription("Сканирование документов для Kayocera MA2001w и WIA-совместимых МФУ")]
 [assembly: AssemblyCompany("KASOFT-Ai")]
 [assembly: AssemblyProduct("AI Soft Scan")]
 [assembly: AssemblyCopyright("© 2026 KASOFT-Ai. Колычев А.А.")]
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("2.2.1.0")]
-[assembly: AssemblyFileVersion("2.2.1.0")]
-[assembly: AssemblyInformationalVersion("2.2.1")]
+[assembly: AssemblyVersion("2.3.0.0")]
+[assembly: AssemblyFileVersion("2.3.0.0")]
+[assembly: AssemblyInformationalVersion("2.3.0")]
 
 namespace AISoftScan
 {
     public static class BuildInfo
     {
-        public const string Version = "2.2.1";
+        public const string Version = "2.3.0";
         public const string Channel = "stable";
-        public const string Title = "AI Soft Scan 2.2.1";
+        public const string Title = "AI Soft Scan 2.3.0";
         public const string Publisher = "KASOFT-Ai";
         public const string DefaultUpdateFeedUrl = "";
         public static readonly string[] ReleaseNotes = new string[]
         {
-            "Исправлена старая иконка в «Рекомендуем» и меню «Пуск»: новый исполняемый файл KASOFT AI Soft Scan.exe",
-            "Старый AI Soft Scan.exe и устаревшие ярлыки удаляются, установщик сбрасывает кэш значков Windows",
-            "Тёмная тема по-прежнему переключается сразу, без перезапуска приложения",
-            "Все возможности 2.2.0 сохранены: папка KASOFT-Ai, настройки, экспорт копии и импорт"
+            "Поддержка WIA-сканеров HP, Canon, Pantum, Kayocera/Kyocera и Xerox",
+            "Выбор нужного сканера, если в системе несколько WIA-устройств, и определение бренда",
+            "Автоматический откат неподдерживаемых драйвером DPI, цветового режима и области кропа",
+            "Настройки: список поддерживаемых моделей и переход к проверке оборудования"
         };
     }
 }

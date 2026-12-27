@@ -52,6 +52,17 @@ namespace AISoftScan
             StackPanel upd = new StackPanel(); upd.Children.Add(_setAutoUpdate); upd.Children.Add(new TextBlock { Text = "Адрес канала обновлений", FontSize = 12, Foreground = Ui.Res("TextSecondary"), Margin = new Thickness(0, 0, 0, 4) }); upd.Children.Add(_setFeedBox); upd.Children.Add(feedHint); upd.Children.Add(updateActions);
             root.Children.Add(SettingsCard("ОБНОВЛЕНИЯ", "Автопроверка включена по умолчанию. При отключении ручная проверка остаётся доступной в разделе «Обновления».", upd));
 
+            // Поддерживаемые устройства
+            StackPanel devices = new StackPanel();
+            TextBlock devText = Ui.Text("HP · Canon · Pantum · Kayocera/Kyocera · Xerox — сканирование через системный драйвер Windows WIA 2.0. Перед подключением установите полный драйвер/пакет производителя. Приложение не поставляет драйверы вендоров.", "Text.Secondary");
+            devText.FontSize = 12.5; devText.TextWrapping = TextWrapping.Wrap; devText.Margin = new Thickness(0, 0, 0, 10); devices.Children.Add(devText);
+            StackPanel devButtons = new StackPanel { Orientation = Orientation.Horizontal };
+            Button models = SettingsButton("Список поддерживаемых моделей…", true); models.Margin = new Thickness(0, 0, 8, 0);
+            models.Click += delegate { MessageBox.Show(this, DeviceCatalog.DescribeAll(), "Поддерживаемые принтеры и сканеры", MessageBoxButton.OK, MessageBoxImage.Information); };
+            Button checkDev = SettingsButton("Проверить оборудование", true); checkDev.Click += delegate { NavigateTo(ViewDiagnostics); };
+            devButtons.Children.Add(models); devButtons.Children.Add(checkDev); devices.Children.Add(devButtons);
+            root.Children.Add(SettingsCard("УСТРОЙСТВА И ДРАЙВЕРЫ", "Если в системе несколько сканеров, выберите нужный на экране «Сканер» кнопкой «Выбрать сканер».", devices));
+
             // Сохранение
             Grid folderRow = new Grid { Margin = new Thickness(0, 0, 0, 12) };
             folderRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

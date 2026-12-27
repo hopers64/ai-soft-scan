@@ -1,0 +1,8 @@
+21:26:46.236 Install start version=2.3.0 dir=D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install silent=True update=True machineWide=False elevated=False
+21:26:46.270 Payload copied: app=363520 updater=72192
+21:26:46.273 Uninstaller copied
+21:26:46.273 Installer cached for rollback: D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\localdata\updates\cache\AI-Soft-Scan-Setup-2.3.0.exe
+21:26:47.084 Shortcut Start Menu created
+21:26:47.109 Shortcut Desktop created
+21:26:47.115 WARN registry: Отказано в доступе к разделу реестра "HKEY_CURRENT_USER\Software\AISoft\ScanE2E\Uninstall".
+21:26:47.129 Install success, warnings=1

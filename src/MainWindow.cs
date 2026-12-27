@@ -588,7 +588,7 @@ namespace AISoftScan
             }
             else
             {
-                SetStatus(StatusKind.Warning, "Сканер не найден", "Устройство MA2001w не найдено среди сканеров WIA");
+                SetStatus(StatusKind.Warning, "Сканер не найден", "Подключите сканер или установите WIA-драйвер производителя");
             }
             if (_isDemoDocument) _documentDirty = false;
         }
@@ -630,7 +630,7 @@ namespace AISoftScan
             {
                 _deviceNameText.Text = _activeDevice.DisplayName;
                 string port = string.IsNullOrWhiteSpace(_activeDevice.Port) ? "USB" : _activeDevice.Port;
-                _deviceSubText.Text = "WIA · " + port;
+                _deviceSubText.Text = DeviceCatalog.BadgeFor(_activeDevice.DisplayName + " " + _activeDevice.Manufacturer + " " + _activeDevice.Description) + " · " + port;
                 _deviceDot.Background = Ui.Res("Success");
             }
             else if (_wiaProbeError != null)
@@ -642,8 +642,13 @@ namespace AISoftScan
             else
             {
                 _deviceNameText.Text = "Сканер не найден";
-                _deviceSubText.Text = "Подключите MA2001w по USB";
+                _deviceSubText.Text = "Подключите сканер или установите WIA-драйвер";
                 _deviceDot.Background = Ui.Res("Warning");
+            }
+            if (_deviceSwitchButton != null)
+            {
+                _deviceSwitchButton.Visibility = _devices.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+                _deviceSwitchButton.Content = "Выбрать сканер (" + _devices.Count + ")…";
             }
         }
 

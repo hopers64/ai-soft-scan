@@ -13,8 +13,8 @@ namespace AISoftScan.Tests
 {
     /// <summary>
     /// Сквозная проверка установщика и обновления реальными процессами:
-    /// установка 1.1.0 → подписанный HTTP-канал → загрузка 2.2.1 → updater → health-check →
-    /// успешное обновление → сбой и откат 2.2.2 → 2.2.1 → удаление.
+    /// установка 1.1.0 → подписанный HTTP-канал → загрузка 2.3.0 → updater → health-check →
+    /// успешное обновление → сбой и откат 2.3.1 → 2.3.0 → удаление.
     /// </summary>
     public static class UpdateIntegration
     {
@@ -228,7 +228,7 @@ namespace AISoftScan.Tests
                 Check(File.Exists(cacheBase), "Установщик 1.1.0 сохранён в кэше для отката");
                 Check(File.Exists(cacheBase) && UpdateHash.EqualsHex(UpdateHash.Sha256File(cacheBase), UpdateHash.Sha256File(baseSetup)), "Кэш отката совпадает с исходным установщиком");
 
-                Console.WriteLine(usePublicFeed ? "\n[2] Публичный HTTPS-канал GitHub Pages, подпись, загрузка 2.2.1" : "\n[2] Локальный HTTP-канал, подпись, загрузка 2.2.1");
+                Console.WriteLine(usePublicFeed ? "\n[2] Публичный HTTPS-канал GitHub Pages, подпись, загрузка 2.3.0" : "\n[2] Локальный HTTP-канал, подпись, загрузка 2.3.0");
                 if (!usePublicFeed)
                 {
                     ProcessStartInfo fpsi = new ProcessStartInfo(feedExe, "\"" + demoFeed + "\" " + feedPort + " 240");
@@ -244,23 +244,23 @@ namespace AISoftScan.Tests
                     if (check.Status == UpdateCheckStatus.UpdateAvailable) break;
                     Thread.Sleep(150);
                 }
-                Check(check != null && check.Status == UpdateCheckStatus.UpdateAvailable && check.Manifest != null && check.Manifest.Version == "2.2.1", "HTTP-канал: доступно 2.2.1, подпись RSA проверена", check != null ? check.Message : "null");
+                Check(check != null && check.Status == UpdateCheckStatus.UpdateAvailable && check.Manifest != null && check.Manifest.Version == "2.3.0", "HTTP-канал: доступно 2.3.0, подпись RSA проверена", check != null ? check.Message : "null");
                 string dlTarget = UpdateService.TargetInstallerPath(localData, check.Manifest);
                 int progressEvents = 0;
                 string dlHash = UpdateService.DownloadAsync(feedUrl, check.Manifest, dlTarget, delegate(long d, long t) { progressEvents++; }, CancellationToken.None).GetAwaiter().GetResult();
-                Check(File.Exists(dlTarget) && new FileInfo(dlTarget).Length == check.Manifest.Installer.Size, "Установщик 2.2.1 скачан по HTTP, размер совпадает");
+                Check(File.Exists(dlTarget) && new FileInfo(dlTarget).Length == check.Manifest.Installer.Size, "Установщик 2.3.0 скачан по HTTP, размер совпадает");
                 Check(UpdateHash.EqualsHex(dlHash, check.Manifest.Installer.Sha256), "SHA-256 скачанного установщика совпадает с подписанным манифестом");
                 Check(progressEvents > 0, "Прогресс загрузки сообщался (" + progressEvents + " событий)");
                 Check(!File.Exists(dlTarget + ".part"), "Временный .part после загрузки удалён");
 
-                Console.WriteLine("\n[3] Updater: установка 2.2.1, health-check, запуск новой версии");
+                Console.WriteLine("\n[3] Updater: установка 2.3.0, health-check, запуск новой версии");
                 string runnerDir = UpdatePaths.RunnerDirectory(localData);
                 Directory.CreateDirectory(runnerDir);
                 string runnerExe = Path.Combine(runnerDir, "AISoftScan.Updater.exe");
                 File.Copy(updaterInstalled, runnerExe, true);
                 string token1 = Guid.NewGuid().ToString("N");
                 UpdaterState st = new UpdaterState();
-                st.Token = token1; st.ParentPid = 0; st.FromVersion = "1.1.0"; st.ToVersion = "2.2.1";
+                st.Token = token1; st.ParentPid = 0; st.FromVersion = "1.1.0"; st.ToVersion = "2.3.0";
                 st.InstallDir = installDir; st.AppExeName = "AI Soft Scan.exe";
                 st.InstallerPath = dlTarget; st.InstallerSha256 = check.Manifest.Installer.Sha256;
                 st.PreviousVersion = "1.1.0"; st.PreviousInstallerPath = cacheBase; st.PreviousInstallerSha256 = UpdateHash.Sha256File(cacheBase);
@@ -270,29 +270,29 @@ namespace AISoftScan.Tests
                 ProcResult ur = Run(runnerExe, "--apply \"" + stateFile + "\"", runnerDir, 60000);
                 Check(!ur.TimedOut && ur.ExitCode == 0, "Updater успешно завершился (exit 0)", "exit=" + ur.ExitCode + " err=" + ur.StdErr + " out=" + ur.StdOut);
                 string health1 = UpdatePaths.HealthFile(localData, token1);
-                Check(File.Exists(health1) && File.ReadAllText(health1).StartsWith("2.2.1"), "Новое приложение подтвердило здоровье (health-check)");
+                Check(File.Exists(health1) && File.ReadAllText(health1).StartsWith("2.3.0"), "Новое приложение подтвердило здоровье (health-check)");
                 InstallRecord rec2 = ReadInstall(installDir);
-                Check(rec2 != null && rec2.Version == "2.2.1", "После обновления установлена версия 2.2.1");
+                Check(rec2 != null && rec2.Version == "2.3.0", "После обновления установлена версия 2.3.0");
                 string newAppExe = Path.Combine(installDir, "KASOFT AI Soft Scan.exe");
-                Check(File.Exists(newAppExe) && !File.Exists(appExe), "Новый EXE 2.2.2 установлен, старый AI Soft Scan.exe удалён");
-                Check(FileVersionInfo.GetVersionInfo(newAppExe).ProductVersion == "2.2.1", "EXE после обновления имеет версию 2.2.1");
+                Check(File.Exists(newAppExe) && !File.Exists(appExe), "Новый EXE 2.3.1 установлен, старый AI Soft Scan.exe удалён");
+                Check(FileVersionInfo.GetVersionInfo(newAppExe).ProductVersion == "2.3.0", "EXE после обновления имеет версию 2.3.0");
                 UpdaterResult res1 = ReadResult(localData);
-                Check(res1 != null && res1.Status == "success" && res1.ToVersion == "2.2.1" && res1.Token == token1, "update-result.json: status=success");
-                string cacheTarget = Path.Combine(UpdatePaths.CacheDirectory(localData), "AI-Soft-Scan-Setup-2.2.1.exe");
-                Check(File.Exists(cacheTarget), "Установщик 2.2.1 добавлен в кэш отката");
+                Check(res1 != null && res1.Status == "success" && res1.ToVersion == "2.3.0" && res1.Token == token1, "update-result.json: status=success");
+                string cacheTarget = Path.Combine(UpdatePaths.CacheDirectory(localData), "AI-Soft-Scan-Setup-2.3.0.exe");
+                Check(File.Exists(cacheTarget), "Установщик 2.3.0 добавлен в кэш отката");
                 string updaterLog = ReadTextShared(UpdatePaths.LogFile(localData)) ?? string.Empty;
                 Check(updaterLog.Contains("HEALTH OK") && updaterLog.Contains("NEW APP started"), "Журнал updater: NEW APP started + HEALTH OK");
                 int appPid = LastLoggedPid(ReadTextShared(UpdatePaths.LogFile(localData)), "NEW APP started pid=");
                 Check(appPid != 0, "Updater зафиксировал PID запущенной новой версии");
                 bool appAlive = false;
                 try { using (Process np = Process.GetProcessById(appPid)) { appAlive = !np.HasExited && np.Responding; } } catch { }
-                Check(appAlive, "Новая версия 2.2.1 реально работает как процесс и отвечает");
+                Check(appAlive, "Новая версия 2.3.0 реально работает как процесс и отвечает");
                 string newStartLnk = Path.Combine(shellRoot, "StartMenu", "KASOFT-Ai", "AI Soft Scan.lnk");
                 Check(File.Exists(newStartLnk) && !File.Exists(startLnk), "Обновление создало папку KASOFT-Ai в «Пуске» и убрало старый ярлык");
                 Check(File.Exists(Path.Combine(installDir, "AISoftScan.3.ico")), "Новая иконка 2.2 установлена в папку программы");
                 if (registryWritable)
                 {
-                    using (RegistryKey k = Registry.CurrentUser.OpenSubKey(regRoot)) { Check(k != null && Convert.ToString(k.GetValue("DisplayVersion")) == "2.2.1", "Реестр обновлён до 2.2.1"); }
+                    using (RegistryKey k = Registry.CurrentUser.OpenSubKey(regRoot)) { Check(k != null && Convert.ToString(k.GetValue("DisplayVersion")) == "2.3.0", "Реестр обновлён до 2.3.0"); }
                 }
                 string appSettingsPath = Path.Combine(localData, "settings.xml");
                 Check(File.Exists(UpdatePaths.LogFile(localData)) && File.Exists(health1), "Журнал обновления и данные в пользовательском каталоге сохранены");
@@ -300,13 +300,13 @@ namespace AISoftScan.Tests
                 for (int i = 0; i < 20; i++) { try { using (Process cp = Process.GetProcessById(appPid)) { if (cp.HasExited) break; } } catch { break; } Thread.Sleep(150); }
                 Check(File.Exists(appSettingsPath), "Новое приложение сохранило настройки при штатном закрытии");
 
-                Console.WriteLine("\n[4] Сбой обновления 2.2.2 и автоматический откат на 2.2.1");
+                Console.WriteLine("\n[4] Сбой обновления 2.3.1 и автоматический откат на 2.3.0");
                 string token2 = Guid.NewGuid().ToString("N");
                 UpdaterState st2 = new UpdaterState();
-                st2.Token = token2; st2.ParentPid = 0; st2.FromVersion = "2.2.1"; st2.ToVersion = "2.2.2";
+                st2.Token = token2; st2.ParentPid = 0; st2.FromVersion = "2.3.0"; st2.ToVersion = "2.3.1";
                 st2.InstallDir = installDir; st2.AppExeName = "KASOFT AI Soft Scan.exe";
                 st2.InstallerPath = fakeInstaller; st2.InstallerSha256 = UpdateHash.Sha256File(fakeInstaller);
-                st2.PreviousVersion = "2.2.1"; st2.PreviousInstallerPath = cacheTarget; st2.PreviousInstallerSha256 = UpdateHash.Sha256File(cacheTarget);
+                st2.PreviousVersion = "2.3.0"; st2.PreviousInstallerPath = cacheTarget; st2.PreviousInstallerSha256 = UpdateHash.Sha256File(cacheTarget);
                 st2.HealthTimeoutSeconds = 3; st2.CreatedUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
                 File.WriteAllText(stateFile, UpdateJson.Serialize(st2), new UTF8Encoding(false));
                 ProcResult rr = Run(runnerExe, "--apply \"" + stateFile + "\"", runnerDir, 60000);
@@ -314,7 +314,7 @@ namespace AISoftScan.Tests
                 UpdaterResult res2 = ReadResult(localData);
                 Check(res2 != null && res2.Status == "rolled_back" && res2.Token == token2, "update-result.json: status=rolled_back", res2 != null ? res2.Message : "null");
                 InstallRecord rec3 = ReadInstall(installDir);
-                Check(rec3 != null && rec3.Version == "2.2.1", "После отката восстановлена версия 2.2.1");
+                Check(rec3 != null && rec3.Version == "2.3.0", "После отката восстановлена версия 2.3.0");
                 Check(!File.Exists(UpdatePaths.HealthFile(localData, token2)), "Неудачная версия не оставила health-подтверждение");
                 updaterLog = ReadTextShared(UpdatePaths.LogFile(localData)) ?? string.Empty;
                 Check(updaterLog.Contains("ROLLBACK START") && updaterLog.Contains("ROLLBACK OK"), "Журнал updater: ROLLBACK START + ROLLBACK OK");
@@ -322,7 +322,7 @@ namespace AISoftScan.Tests
                 Check(oldPid != 0, "Updater зафиксировал PID перезапуска после отката");
                 bool oldAlive = false;
                 try { using (Process op = Process.GetProcessById(oldPid)) { oldAlive = !op.HasExited && op.Responding; } } catch { }
-                Check(oldAlive, "После отката приложение 2.2.1 снова работает как процесс");
+                Check(oldAlive, "После отката приложение 2.3.0 снова работает как процесс");
                 ClosePid(oldPid);
                 for (int i = 0; i < 20; i++) { try { using (Process cp = Process.GetProcessById(oldPid)) { if (cp.HasExited) break; } } catch { break; } Thread.Sleep(150); }
 
@@ -339,7 +339,7 @@ namespace AISoftScan.Tests
                     using (RegistryKey k = Registry.CurrentUser.OpenSubKey(regRoot)) { Check(k == null, "Запись HKCU Uninstall удалена"); }
                 }
                 Check(File.Exists(UpdatePaths.LogFile(localData)) && File.Exists(appSettingsPath), "Пользовательские данные и журналы сохранены после удаления");
-                File.WriteAllText(Path.Combine(_root, "result-summary.txt"), "E2E PASSED: " + _passed + " passed, " + _failed + " failed\r\nbase 1.1.0 -> update 2.2.1 success -> rollback 2.2.2 to 2.2.1 -> uninstall\r\nupdater token1=" + token1 + " token2=" + token2 + "\r\n", new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(_root, "result-summary.txt"), "E2E PASSED: " + _passed + " passed, " + _failed + " failed\r\nbase 1.1.0 -> update 2.3.0 success -> rollback 2.3.1 to 2.3.0 -> uninstall\r\nupdater token1=" + token1 + " token2=" + token2 + "\r\n", new UTF8Encoding(false));
             }
             catch (Exception ex)
             {

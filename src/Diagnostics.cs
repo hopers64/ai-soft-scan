@@ -285,7 +285,7 @@ namespace AISoftScan
         {
             r.IsVirtual = IsVirtualPrinter(r.Name, r.DriverName);
             string t = ((r.Name ?? string.Empty) + " " + (r.DriverName ?? string.Empty)).ToLowerInvariant();
-            r.IsTarget = t.Contains("ma2001") || t.Contains("pa2001") || t.Contains("kyocera") || t.Contains("kayocera");
+                r.IsTarget = DeviceCatalog.IsKnownBrand(t) || t.Contains("ma2001") || t.Contains("pa2001");
         }
 
         private static void CollectPnp(DiagnosticReport report)
@@ -309,7 +309,7 @@ namespace AISoftScan
                                 string name = GetString(obj, "Name");
                                 string id = GetString(obj, "PNPDeviceID");
                                 string combined = (name + " " + id).ToLowerInvariant();
-                                bool target = combined.Contains("ma2001") || combined.Contains("vid_0482&pid_0d82");
+            bool target = DeviceCatalog.IsKnownBrand(combined) || combined.Contains("ma2001") || combined.Contains("vid_0482&pid_0d82");
                                 if (!target) continue;
                                 PnpDeviceRecord r = new PnpDeviceRecord();
                                 r.Name = name;
@@ -778,7 +778,7 @@ namespace AISoftScan
                     r.Source = "Winspool";
                     r.IsVirtual = DiagnosticsService.IsVirtualPrinter(r.Name, r.DriverName);
                     string t = (r.Name + " " + r.DriverName).ToLowerInvariant();
-                    r.IsTarget = t.Contains("ma2001") || t.Contains("pa2001") || t.Contains("kyocera") || t.Contains("kayocera");
+            r.IsTarget = DeviceCatalog.IsKnownBrand(t) || t.Contains("ma2001") || t.Contains("pa2001");
                     list.Add(r);
                 }
             }

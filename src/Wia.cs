@@ -226,13 +226,22 @@ namespace AISoftScan
                 item = items[1];
 
                 report("Настройка параметров");
-                SetProp(item, "6146", request.WiaIntent, "режим цвета");
-                SetProp(item, "6147", request.Dpi, "горизонтальное разрешение");
-                SetProp(item, "6148", request.Dpi, "вертикальное разрешение");
-                SetProp(item, "6149", request.Area.X, "отступ слева");
-                SetProp(item, "6150", request.Area.Y, "отступ сверху");
-                SetProp(item, "6151", request.Area.Width, "ширина области");
-                SetProp(item, "6152", request.Area.Height, "высота области");
+                // Разные WIA-драйверы (HP, Canon, Pantum, Kyocera, Xerox) поддерживают разные наборы параметров.
+                // Режим цвета: при отказе пробуем цветной, затем оттенки серого; тонкая цветокоррекция выполняется после захвата.
+                if (!TrySetProp(item, "6146", request.WiaIntent)) { if (!TrySetProp(item, "6146", 1)) TrySetProp(item, "6146", 2); }
+                int chosenDpi = 0;
+                int[] dpiCandidates = new int[] { request.Dpi, 300, 200, 150, 100 };
+                foreach (int dpi in dpiCandidates)
+                {
+                    if (TrySetProp(item, "6147", dpi) && TrySetProp(item, "6148", dpi)) { chosenDpi = dpi; break; }
+                }
+                if (chosenDpi == 0) throw new WiaException("Настройка параметров", "Драйвер сканера не принял ни одно из разрешений: " + request.Dpi + ", 300, 200, 150 или 100 dpi. Обновите WIA-драйвер производителя.", null);
+                if (chosenDpi != request.Dpi) Log.Write("WIA: драйвер не принял " + request.Dpi + " dpi, используется " + chosenDpi + " dpi");
+                // Область кропа необязательна: если драйвер её не поддерживает, сканируем весь лист.
+                TrySetProp(item, "6149", request.Area.X);
+                TrySetProp(item, "6150", request.Area.Y);
+                TrySetProp(item, "6151", request.Area.Width);
+                TrySetProp(item, "6152", request.Area.Height);
                 token.ThrowIfCancellationRequested();
 
                 AppPaths.EnsureDirectory(AppPaths.TempDirectory);
@@ -288,6 +297,20 @@ namespace AISoftScan
             {
                 throw new WiaException("Настройка параметров", "Драйвер сканера не принял параметр «" + title + "» (" + id + "). " + FriendlyComMessage(ex), ex);
             }
+        }
+
+        private static bool TrySetProp(dynamic item, string id, int value)
+        {
+            try
+            {
+                dynamic props = item.Properties;
+                dynamic p = null;
+                try { p = props[id]; }
+                catch { p = props.Item(id); }
+                p.Value = value;
+                return true;
+            }
+            catch { return false; }
         }
 
         private static string GetPropString(dynamic props, string name)

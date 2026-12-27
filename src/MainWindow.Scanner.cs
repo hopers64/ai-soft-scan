@@ -287,7 +287,7 @@ namespace AISoftScan
             title.Margin = new Thickness(0, 0, 0, 0);
             sp.Children.Add(title);
             TextBlock sub = new TextBlock();
-            sub.Text = "Поместите документ на стекло MA2001w и нажмите «Сканировать».\nМожно сразу добавить несколько страниц в один документ.";
+            sub.Text = "Поместите документ на стекло сканера и нажмите «Сканировать».\nМожно сразу добавить несколько страниц в один документ.";
             sub.FontSize = 13.5;
             sub.Foreground = Ui.Res("TextSecondary");
             sub.TextAlignment = TextAlignment.Center;
@@ -448,6 +448,7 @@ namespace AISoftScan
             Grid.SetColumn(_deviceRefreshButton, 2);
             dg.Children.Add(_deviceRefreshButton);
             _settingsPanel.Children.Add(deviceCard);
+            AddDeviceSelector(_settingsPanel);
             AddProfileSection(_settingsPanel);
 
             AddSettingCaption(_settingsPanel, "РАЗРЕШЕНИЕ, DPI");
@@ -884,7 +885,7 @@ namespace AISoftScan
             {
                 string message = _wiaProbeError != null
                     ? "Сканер недоступен. Откройте проверку оборудования, чтобы узнать причину."
-                    : "Сканер MA2001w не найден. Включите МФУ и подключите его по USB.";
+                    : "Сканер не найден. Включите устройство, подключите его и установите WIA-драйвер производителя.";
                 ShowToast(message, ToastKind.Error, "Проверить", delegate { NavigateTo(ViewDiagnostics); });
                 return false;
             }

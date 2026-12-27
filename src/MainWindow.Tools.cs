@@ -17,6 +17,43 @@ namespace AISoftScan
         private readonly List<PageItem[]> _redoStack = new List<PageItem[]>();
         private readonly List<RadioButton> _profileRadios = new List<RadioButton>();
         private bool _profileGuard;
+        private Button _deviceSwitchButton;
+
+        private void AddDeviceSelector(StackPanel parent)
+        {
+            _deviceSwitchButton = new Button();
+            _deviceSwitchButton.Style = (Style)Application.Current.Resources["SecondaryButton"];
+            _deviceSwitchButton.Content = "Выбрать сканер…";
+            _deviceSwitchButton.Height = 32; _deviceSwitchButton.FontSize = 12; _deviceSwitchButton.Margin = new Thickness(0, 0, 0, 10);
+            _deviceSwitchButton.Visibility = Visibility.Collapsed;
+            _deviceSwitchButton.Click += delegate { ShowDeviceMenu(); };
+            parent.Children.Add(_deviceSwitchButton);
+        }
+
+        private void ShowDeviceMenu()
+        {
+            if (_devices.Count == 0) return;
+            ContextMenu cm = new ContextMenu();
+            cm.Background = Ui.Res("Surface2"); cm.Foreground = Ui.Res("TextPrimary"); cm.BorderBrush = Ui.Res("Border");
+            foreach (ScannerInfo dev in _devices)
+            {
+                ScannerInfo chosen = dev;
+                string brand = DeviceCatalog.DetectBrand(chosen.DisplayName + " " + chosen.Manufacturer + " " + chosen.Description);
+                MenuItem mi = new MenuItem();
+                mi.Header = (brand == null ? "" : brand + " · ") + chosen.DisplayName;
+                mi.Foreground = Ui.Res("TextPrimary"); mi.Background = Ui.Res("Surface2");
+                mi.Click += delegate
+                {
+                    _activeDevice = chosen; _settings.LastDeviceId = chosen.Id; SettingsStore.Save(_settings);
+                    if (_previewBitmapStored != null) ClearPreview();
+                    UpdateDeviceUi();
+                    SetStatus(StatusKind.Ready, "Сканер готов", chosen.DisplayName + " · WIA");
+                    ShowToast("Выбран сканер: " + chosen.DisplayName, ToastKind.Info);
+                };
+                cm.Items.Add(mi);
+            }
+            cm.PlacementTarget = _deviceSwitchButton; cm.Placement = PlacementMode.Bottom; cm.IsOpen = true;
+        }
 
         private void AddProfileSection(StackPanel parent)
         {

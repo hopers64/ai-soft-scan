@@ -1,4 +1,4 @@
-21:15:13.842 Uninstall start dir=D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install machineWide=False elevated=False
-21:15:13.856 Registry key removed
-21:15:13.887 Scheduled uninstaller self-delete
-21:15:13.887 Uninstall success, warnings=0
+21:26:56.586 Uninstall start dir=D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install machineWide=False elevated=False
+21:26:56.594 Registry key removed
+21:26:56.627 Scheduled uninstaller self-delete
+21:26:56.629 Uninstall success, warnings=0
