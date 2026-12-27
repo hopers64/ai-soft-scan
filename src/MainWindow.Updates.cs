@@ -432,6 +432,21 @@ namespace AISoftScan
             _updateProgressFill.Width = Math.Max(0, width * fraction);
         }
 
+        /// <summary>Загрузка обновления по кнопке внутри окна «Обновления» с тем же контролем SHA-256 и тем же кэшем.</summary>
+        internal async Task DownloadUpdateForDialogAsync(UpdateManifest manifest, string feed, Action<long, long> progress, CancellationToken token)
+        {
+            if (manifest == null) throw new UpdateException("Нет данных об обновлении.");
+            string target = UpdateService.TargetInstallerPath(AppPaths.LocalDataDirectory, manifest);
+            string hash = await UpdateService.DownloadAsync(feed, manifest, target, progress, token);
+            if (!UpdateHash.EqualsHex(hash, manifest.Installer.Sha256)) throw new UpdateException("Контрольная сумма загруженного файла не совпала с манифестом.");
+            _pendingUpdate = manifest;
+            _downloadedInstallerPath = target;
+            _updateDownloading = false;
+            _updateReadyToInstall = true;
+            if (_updateBanner != null) _updateBanner.Visibility = Visibility.Visible;
+            SetUpdateReadyUi();
+        }
+
         private void BeginApplyPendingUpdate()
         {
             if (!_updateReadyToInstall || _pendingUpdate == null || string.IsNullOrEmpty(_downloadedInstallerPath)) return;
@@ -543,6 +558,7 @@ namespace AISoftScan
                 _settings.AutoCheckUpdates = dlg.AutoCheck;
                 SettingsStore.Save(_settings);
             }
+            if (dlg.StartInstallRequested) BeginApplyPendingUpdate();
         }
     }
 }
