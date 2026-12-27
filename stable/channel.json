@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  1,
+    "channel":  "stable",
+    "version":  "1.2.0",
+    "publishedAt":  "2026-12-27T16:11:48Z",
+    "mandatory":  false,
+    "minSupportedVersion":  "1.1.0",
+    "installer":  {
+                      "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v1.2.0/AI-Soft-Scan-Setup-1.2.0.exe",
+                      "sha256":  "f6c5176aef951b2fddbec0abe4966e95e587dc4c4877adab82dd8eeef689e0be",
+                      "size":  549376
+                  },
+    "releaseNotes":  [
+                         "Новый интерфейс: светлая документная тема, синий акцент, спокойная типографика",
+                         "Переработаны экран сканера, параметры, лента страниц, диагностика и диалоги",
+                         "Обновлены иконка приложения, установщик и окно обновлений",
+                         "Сохранены все возможности сканирования, PDF/JPG/PNG и автообновления"
+                     ]
+}
