@@ -1,18 +1,18 @@
 {
     "schemaVersion":  1,
     "channel":  "stable",
-    "version":  "2.5.0",
-    "publishedAt":  "2026-12-27T18:00:58Z",
+    "version":  "2.6.0",
+    "publishedAt":  "2026-12-27T18:07:07Z",
     "mandatory":  false,
     "minSupportedVersion":  "1.1.0",
     "installer":  {
-                      "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v2.5.0/AI-Soft-Scan-Setup-2.5.0.exe",
-                      "sha256":  "525dbfb0c09f7524eb0f9a93d75bc578b7b5e1972a36e1a94703b1ef951b2aea",
-                      "size":  687616
+                      "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v2.6.0/AI-Soft-Scan-Setup-2.6.0.exe",
+                      "sha256":  "a941ec5a0a45f2adf905cd347d3fdf3766069449f09814513b83499319679357",
+                      "size":  689664
                   },
     "releaseNotes":  [
-                         "Печать документа: кнопка на панели и Ctrl+P, системный диалог выбора принтера Windows",
-                         "Печать всех страниц документа с сохранением пропорций на любом установленном принтере",
-                         "Все возможности 2.4.0 сохранены: перетаскивание страниц, новые форматы, фоновая задача обновлений"
+                         "Портативный режим: настройки и журналы рядом с программой в папке AISoftScanData",
+                         "Кнопка включения портативного режима в «Настройках»",
+                         "Все возможности 2.5.0 сохранены: печать, перетаскивание страниц, форматы, фоновая задача"
                      ]
 }
