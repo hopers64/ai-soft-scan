@@ -288,5 +288,17 @@ namespace AISoftScan
                 ShowToast("Не удалось напечатать документ: " + ex.Message, ToastKind.Error);
             }
         }
+
+        internal void OpenUserWiki()
+        {
+            try
+            {
+                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo();
+                psi.FileName = "https://github.com/hopers64/ai-soft-scan/tree/main/docs/wiki";
+                psi.UseShellExecute = true;
+                System.Diagnostics.Process.Start(psi);
+            }
+            catch (Exception ex) { ShowToast("Не удалось открыть wiki: " + ex.Message, ToastKind.Error); }
+        }
     }
 }

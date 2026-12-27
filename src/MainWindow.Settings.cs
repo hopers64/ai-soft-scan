@@ -158,9 +158,9 @@ namespace AISoftScan
         {
             Border card = new Border { Background = Ui.Res("Surface"), BorderBrush = Ui.Res("BorderSoft"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(20, 16, 20, 18), Margin = new Thickness(0, 0, 0, 12) };
             StackPanel sp = new StackPanel();
-            TextBlock h = Ui.Text(title, "Text.Caption"); h.Margin = new Thickness(0, 0, 0, 4); sp.Children.Add(h);
+            TextBlock h = Ui.Text(title, "Text.Caption"); h.Margin = new Thickness(0, 0, 0, 4); if (!string.IsNullOrWhiteSpace(subtitle)) h.ToolTip = subtitle; sp.Children.Add(h);
             TextBlock d = Ui.Text(subtitle, "Text.Muted"); d.FontSize = 12; d.TextWrapping = TextWrapping.Wrap; d.Margin = new Thickness(0, 0, 0, 12); sp.Children.Add(d);
-            sp.Children.Add(content); card.Child = sp; return card;
+            sp.Children.Add(content); card.Child = sp; if (!string.IsNullOrWhiteSpace(subtitle)) card.ToolTip = subtitle; return card;
         }
 
         private void RefreshSettingsView()
