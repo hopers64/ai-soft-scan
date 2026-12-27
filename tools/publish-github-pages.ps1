@@ -46,7 +46,10 @@ $channelDir = Join-Path $site $Channel
 New-Item -ItemType Directory -Force -Path $channelDir | Out-Null
 $manifestPath = Join-Path $channelDir 'channel.json'
 $sigPath = Join-Path $channelDir 'channel.json.sig'
-[System.IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 8), $utf8)
+# Sign exactly the LF bytes that git stores and GitHub Pages serves.
+# Without this, a CRLF working copy on Windows can be normalized to LF in the git blob and break the signature.
+$manifestJson = ($manifest | ConvertTo-Json -Depth 8) -replace "`r`n", "`n"
+[System.IO.File]::WriteAllText($manifestPath, $manifestJson, $utf8)
 $tool = Join-Path $here 'bin\UpdateTool.exe'
 if (-not (Test-Path -LiteralPath $tool)) { throw 'Build tools first: tools\build-tool.ps1' }
 if (-not $env:AISOFT_UPDATE_SIGNING_KEY_XML -and -not $env:AISOFT_UPDATE_KEY_FILE) {
