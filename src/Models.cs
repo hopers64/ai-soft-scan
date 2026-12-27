@@ -17,7 +17,8 @@ namespace AISoftScan
     {
         Pdf,
         Jpg,
-        Png
+        Png,
+        Tiff
     }
 
     public enum ExportScope
@@ -362,6 +363,7 @@ namespace AISoftScan
                 {
                     case ExportFormat.Jpg: return ".jpg";
                     case ExportFormat.Png: return ".png";
+                    case ExportFormat.Tiff: return ".tiff";
                     default: return ".pdf";
                 }
             }
@@ -375,6 +377,7 @@ namespace AISoftScan
                 {
                     case ExportFormat.Jpg: return "JPG";
                     case ExportFormat.Png: return "PNG";
+                    case ExportFormat.Tiff: return "TIFF";
                     default: return "PDF";
                 }
             }

@@ -28,7 +28,7 @@ namespace AISoftScan
                     MessageBox.Show("AI Soft Scan уже запущен. Переключитесь на открытое окно приложения.", AppInfo.ProductName, MessageBoxButton.OK, MessageBoxImage.Information);
                     return 0;
                 }
-                try { SetCurrentProcessExplicitAppUserModelID("AISoft.ScanStudio.1"); } catch { }
+                try { SetCurrentProcessExplicitAppUserModelID("KASOFT.Ai.AISoftScan.2"); } catch { }
                 Application app = new Application();
                 app.ShutdownMode = ShutdownMode.OnMainWindowClose;
                 app.DispatcherUnhandledException += OnDispatcherException;

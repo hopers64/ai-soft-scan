@@ -25,10 +25,11 @@ $refs = @(
 )
 $argsList = @(
     '/nologo', '/preferreduilang:en-US', '/target:winexe', '/optimize+', '/platform:anycpu', '/codepage:65001',
-    "/out:$out", "/win32icon:$(Join-Path $project 'assets\app.ico')",
+    "/out:$out", "/win32icon:$(Join-Path $project 'assets\app-2.0.ico')",
     "/win32manifest:$(Join-Path $project 'src\app.manifest')",
     "/resource:$(Join-Path $project 'src\Theme.xaml'),AISoftScan.Setup.Theme.xaml",
-    "/resource:$(Join-Path $project 'assets\app-icon-512.png'),AISoftScan.Setup.Logo.png",
+    "/resource:$(Join-Path $project 'assets\app-2.0.png'),AISoftScan.Setup.Logo.png",
+    "/resource:$(Join-Path $project 'assets\app-2.0.ico'),AISoftScan.Setup.Payload.Icon.ico",
     "/resource:$app,AISoftScan.Setup.Payload.App.exe",
     "/resource:$updater,AISoftScan.Setup.Payload.Updater.exe",
     "/resource:$readme,AISoftScan.Setup.Payload.Readme.txt"

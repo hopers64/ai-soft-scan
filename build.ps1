@@ -34,6 +34,8 @@ if ($channel -notmatch '^[a-z0-9-]+$') { throw 'version.json: invalid channel.' 
 $title = [string]$ver.title
 $description = [string]$ver.description
 $copyright = [string]$ver.copyright
+$publisher = [string]$ver.publisher
+if ([string]::IsNullOrWhiteSpace($publisher)) { $publisher = 'KASOFT-Ai' }
 $notes = @($ver.notes | ForEach-Object { [string]$_ })
 $defaultFeedUrl = [string]$ver.updateFeedUrl
 $buildFeedUrl = [Environment]::GetEnvironmentVariable('AISOFT_BUILD_FEED_URL')
@@ -50,8 +52,8 @@ $gen = New-Object System.Text.StringBuilder
 [void]$gen.AppendLine('')
 [void]$gen.AppendLine('[assembly: AssemblyTitle("AI Soft Scan")]')
 [void]$gen.AppendLine('[assembly: AssemblyDescription("' + (Esc-CSharp $description) + '")]')
-[void]$gen.AppendLine('[assembly: AssemblyCompany("AI Soft")]')
-[void]$gen.AppendLine('[assembly: AssemblyProduct("AI Soft Scan \u2014 Scan Studio")]')
+[void]$gen.AppendLine('[assembly: AssemblyCompany("' + (Esc-CSharp $publisher) + '")]')
+[void]$gen.AppendLine('[assembly: AssemblyProduct("AI Soft Scan")]')
 [void]$gen.AppendLine('[assembly: AssemblyCopyright("' + (Esc-CSharp $copyright) + '")]')
 [void]$gen.AppendLine('[assembly: ComVisible(false)]')
 [void]$gen.AppendLine('[assembly: AssemblyVersion("' + $version + '.0")]')
@@ -65,6 +67,7 @@ $gen = New-Object System.Text.StringBuilder
 [void]$gen.AppendLine('        public const string Version = "' + (Esc-CSharp $version) + '";')
 [void]$gen.AppendLine('        public const string Channel = "' + (Esc-CSharp $channel) + '";')
 [void]$gen.AppendLine('        public const string Title = "' + (Esc-CSharp $title) + '";')
+[void]$gen.AppendLine('        public const string Publisher = "' + (Esc-CSharp $publisher) + '";')
 [void]$gen.AppendLine('        public const string DefaultUpdateFeedUrl = "' + (Esc-CSharp $defaultFeedUrl) + '";')
 [void]$gen.AppendLine('        public static readonly string[] ReleaseNotes = new string[]')
 [void]$gen.AppendLine('        {')
@@ -98,7 +101,7 @@ $argsList = @(
     '/nologo', '/preferreduilang:en-US', '/target:winexe', '/optimize+', '/platform:anycpu', '/codepage:65001',
     "/out:$out",
     "/win32manifest:$(Join-Path $root 'src\app.manifest')",
-    "/win32icon:$(Join-Path $root 'assets\app.ico')",
+    "/win32icon:$(Join-Path $root 'assets\app-2.0.ico')",
     "/resource:$(Join-Path $root 'src\Theme.xaml'),AISoftScan.Theme.xaml",
     "/resource:$(Join-Path $root 'src\UpdatePublicKey.xml'),AISoftScan.UpdatePublicKey.xml",
     "/resource:$(Join-Path $root 'fix-kyocera-ma2001w-scanner.ps1'),AISoftScan.Resources.FixScanner.ps1"

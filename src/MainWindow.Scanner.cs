@@ -448,6 +448,7 @@ namespace AISoftScan
             Grid.SetColumn(_deviceRefreshButton, 2);
             dg.Children.Add(_deviceRefreshButton);
             _settingsPanel.Children.Add(deviceCard);
+            AddProfileSection(_settingsPanel);
 
             AddSettingCaption(_settingsPanel, "РАЗРЕШЕНИЕ, DPI");
             UniformGrid dpiGrid = new UniformGrid();
@@ -466,6 +467,7 @@ namespace AISoftScan
                 {
                     if (_scan.Dpi == dpi) return;
                     _scan.Dpi = dpi;
+                    MarkCustomProfile();
                     UpdateScanSummary();
                 };
                 _dpiRadios.Add(rb);
@@ -489,6 +491,7 @@ namespace AISoftScan
                 {
                     if (_scan.ColorMode == localMode) return;
                     _scan.ColorMode = localMode;
+                    MarkCustomProfile();
                     UpdateScanSummary();
                 };
                 _colorRadios.Add(rb);
@@ -512,6 +515,7 @@ namespace AISoftScan
                 {
                     if (_scan.PaperId == paper.Id) return;
                     _scan.PaperId = paper.Id;
+                    MarkCustomProfile();
                     if (_previewBitmapStored != null) ClearPreview();
                     UpdateScanSummary();
                 };
@@ -542,6 +546,7 @@ namespace AISoftScan
                 {
                     if (_scan.Landscape == landscape) return;
                     _scan.Landscape = landscape;
+                    MarkCustomProfile();
                     if (_previewBitmapStored != null) ClearPreview();
                     UpdateScanSummary();
                 };
@@ -549,6 +554,7 @@ namespace AISoftScan
                 orientGrid.Children.Add(rb);
             }
             _settingsPanel.Children.Add(orientGrid);
+            AddDocumentToolsSection(_settingsPanel);
 
             Border summaryCard = new Border();
             summaryCard.Background = Ui.Res("Surface2");
@@ -843,11 +849,16 @@ namespace AISoftScan
             cm.Padding = new Thickness(4);
             AddContextItem(cm, "Повернуть влево", delegate { if (_previewBitmapStored == null) { _selectedIndex = index; RotateSelected(false); } });
             AddContextItem(cm, "Повернуть вправо", delegate { if (_previewBitmapStored == null) { _selectedIndex = index; RotateSelected(true); } });
+            AddContextItem(cm, "Дублировать страницу", delegate { if (_previewBitmapStored == null) { _selectedIndex = index; DuplicateSelectedPage(); } });
+            AddContextItem(cm, "Вставить пустую страницу", delegate { if (_previewBitmapStored == null) { _selectedIndex = index; InsertBlankPage(); } });
             cm.Items.Add(new System.Windows.Controls.Separator());
             AddContextItem(cm, "Переместить влево", delegate { if (_previewBitmapStored == null) { _selectedIndex = index; MoveSelected(-1); } });
             AddContextItem(cm, "Переместить вправо", delegate { if (_previewBitmapStored == null) { _selectedIndex = index; MoveSelected(1); } });
             cm.Items.Add(new System.Windows.Controls.Separator());
             AddContextItem(cm, "Удалить страницу", delegate { if (_previewBitmapStored == null) { _selectedIndex = index; DeleteSelectedPage(); } });
+            cm.Items.Add(new System.Windows.Controls.Separator());
+            AddContextItem(cm, "Отменить действие", delegate { if (_previewBitmapStored == null) UndoLastAction(); });
+            AddContextItem(cm, "Повторить действие", delegate { if (_previewBitmapStored == null) RedoLastAction(); });
             return cm;
         }
 
@@ -1058,6 +1069,7 @@ namespace AISoftScan
         private void RotateSelected(bool clockwise)
         {
             if (_previewBitmapStored != null || _selectedIndex < 0 || _selectedIndex >= _pages.Count || _isScanning || _isExporting) return;
+            PushUndoSnapshot();
             if (clockwise) _pages[_selectedIndex].RotateClockwise(); else _pages[_selectedIndex].RotateCounterClockwise();
             MarkDocumentChanged();
             RefreshViewerForSelection();
@@ -1068,6 +1080,7 @@ namespace AISoftScan
             if (_previewBitmapStored != null || _selectedIndex < 0 || _selectedIndex >= _pages.Count || _isScanning || _isExporting) return;
             int target = _selectedIndex + delta;
             if (target < 0 || target >= _pages.Count) return;
+            PushUndoSnapshot();
             PageItem tmp = _pages[_selectedIndex];
             _pages[_selectedIndex] = _pages[target];
             _pages[target] = tmp;
@@ -1088,6 +1101,7 @@ namespace AISoftScan
             if (_previewBitmapStored != null || _selectedIndex < 0 || _selectedIndex >= _pages.Count || _isScanning || _isExporting) return;
             int idx = _selectedIndex;
             PageItem removed = _pages[idx];
+            PushUndoSnapshot();
             _pages.RemoveAt(idx);
             _lastDeletedPage = removed;
             _lastDeletedIndex = idx;

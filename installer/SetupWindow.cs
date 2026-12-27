@@ -65,7 +65,7 @@ namespace AISoftScan.Setup
             Grid.SetColumn(titles, 1);
             header.Children.Add(titles);
             titles.Children.Add(Text("Установка AI Soft Scan", 27, FontWeights.SemiBold, Brush("TextPrimary")));
-            TextBlock ver = Text("Версия " + BuildInfo.Version + "  ·  Windows 10/11 x64  ·  AI Soft", 13, FontWeights.SemiBold, Brush("Accent"));
+            TextBlock ver = Text("Версия " + BuildInfo.Version + "  ·  Windows 10/11 x64  ·  " + BuildInfo.Publisher, 13, FontWeights.SemiBold, Brush("Accent"));
             ver.Margin = new Thickness(1, 5, 0, 0);
             titles.Children.Add(ver);
             root.Children.Add(header);
@@ -188,7 +188,7 @@ namespace AISoftScan.Setup
             buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            TextBlock hint = Text("AI Soft · Колычев А.А.", 11.5, FontWeights.Normal, Brush("TextMuted"));
+            TextBlock hint = Text(BuildInfo.Publisher + " · Колычев А.А.", 11.5, FontWeights.Normal, Brush("TextMuted"));
             hint.VerticalAlignment = VerticalAlignment.Center;
             buttons.Children.Add(hint);
             _cancelButton = new Button();

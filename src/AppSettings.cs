@@ -12,7 +12,7 @@ namespace AISoftScan
         public static string Version { get { return BuildInfo.Version; } }
         public static string Channel { get { return BuildInfo.Channel; } }
         public const string Author = "Колычев А.А.";
-        public const string Company = "AI Soft";
+        public static string Company { get { return BuildInfo.Publisher; } }
         public const string TargetDevice = "Kayocera MA2001w";
     }
 

@@ -1,8 +1,8 @@
-19:59:23.049 Install start version=1.1.0 dir=D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install silent=True update=False machineWide=False elevated=False
-19:59:23.085 Payload copied: app=326656 updater=62464
-19:59:23.089 Uninstaller copied
-19:59:23.089 Installer cached for rollback: D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\localdata\updates\cache\AI-Soft-Scan-Setup-1.1.0.exe
-19:59:23.841 Shortcut Start Menu created
-19:59:23.849 Shortcut Desktop created
-19:59:23.851 WARN registry: Отказано в доступе к разделу реестра "HKEY_CURRENT_USER\Software\AISoft\ScanE2E\Uninstall".
-19:59:23.851 Install success, warnings=1
+20:31:54.447 Install start version=1.1.0 dir=D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\install silent=True update=False machineWide=False elevated=False
+20:31:54.479 Payload copied: app=326656 updater=62464
+20:31:54.479 Uninstaller copied
+20:31:54.489 Installer cached for rollback: D:\deepseek\общие вопросы\AISoftScan\tests\bin\e2e\localdata\updates\cache\AI-Soft-Scan-Setup-1.1.0.exe
+20:31:55.220 Shortcut Start Menu created
+20:31:55.231 Shortcut Desktop created
+20:31:55.239 WARN registry: Отказано в доступе к разделу реестра "HKEY_CURRENT_USER\Software\AISoft\ScanE2E\Uninstall".
+20:31:55.239 Install success, warnings=1

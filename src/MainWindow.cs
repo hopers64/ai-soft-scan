@@ -203,7 +203,7 @@ namespace AISoftScan
             about.Click += delegate { ShowAbout(); };
             AutomationProperties.SetName(about, "О программе");
             bottom.Children.Add(about);
-            TextBlock copyright = Ui.Text("© 2026 AI Soft · v" + AppInfo.Version, "Text.Muted");
+            TextBlock copyright = Ui.Text("© 2026 " + BuildInfo.Publisher + " · v" + AppInfo.Version, "Text.Muted");
             copyright.FontSize = 11;
             copyright.Margin = new Thickness(12, 8, 0, 0);
             bottom.Children.Add(copyright);
@@ -665,6 +665,9 @@ namespace AISoftScan
             }
             if (_isScanning || _isExporting) return;
             if (ctrl && e.Key == Key.Enter) { StartScanFlow(false); e.Handled = true; return; }
+            if (ctrl && e.Key == Key.Z) { if (UndoLastAction()) e.Handled = true; return; }
+            if (ctrl && e.Key == Key.Y) { if (RedoLastAction()) e.Handled = true; return; }
+            if (ctrl && e.Key == Key.D) { DuplicateSelectedPage(); e.Handled = true; return; }
             if (ctrl && (e.Key == Key.OemPlus || e.Key == Key.Add)) { _viewport.ZoomIn(); e.Handled = true; return; }
             if (ctrl && (e.Key == Key.OemMinus || e.Key == Key.Subtract)) { _viewport.ZoomOut(); e.Handled = true; return; }
             if (ctrl && (e.Key == Key.D0 || e.Key == Key.NumPad0)) { _viewport.ZoomToFit(); e.Handled = true; return; }

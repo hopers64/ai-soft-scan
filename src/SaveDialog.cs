@@ -64,11 +64,11 @@ namespace AISoftScan
 
             root.Children.Add(SectionLabel("ФОРМАТ"));
             UniformGrid grid = new UniformGrid();
-            grid.Columns = 3;
+            grid.Columns = 4;
             grid.Margin = new Thickness(0, 0, 0, 14);
-            ExportFormat[] formats = new ExportFormat[] { ExportFormat.Pdf, ExportFormat.Jpg, ExportFormat.Png };
-            string[] descs = new string[] { "Документ для печати и отправки", "Фото и цветные документы", "Без потерь: текст и схемы" };
-            string[] icons = new string[] { Ico.Document, Ico.Image, Ico.Image };
+            ExportFormat[] formats = new ExportFormat[] { ExportFormat.Pdf, ExportFormat.Jpg, ExportFormat.Png, ExportFormat.Tiff };
+            string[] descs = new string[] { "Печать и отправка", "Фото и цвет", "Без потерь", "Архив, multi-page" };
+            string[] icons = new string[] { Ico.Document, Ico.Image, Ico.Image, Ico.Document };
             for (int i = 0; i < formats.Length; i++)
             {
                 ExportFormat f = formats[i];
@@ -83,7 +83,7 @@ namespace AISoftScan
                 Icon ic = Ui.Icon(icons[i], 21, Ui.Res("Accent"));
                 head.Children.Add(ic);
                 TextBlock ft = new TextBlock();
-                ft.Text = f == ExportFormat.Pdf ? "PDF" : (f == ExportFormat.Jpg ? "JPG" : "PNG");
+                ft.Text = f == ExportFormat.Pdf ? "PDF" : (f == ExportFormat.Jpg ? "JPG" : (f == ExportFormat.Png ? "PNG" : "TIFF"));
                 ft.FontSize = 18;
                 ft.FontWeight = FontWeights.SemiBold;
                 ft.Foreground = Ui.Res("TextPrimary");
@@ -284,7 +284,7 @@ namespace AISoftScan
             if (_summaryText == null) return;
             ExportFormat f = CurrentFormat;
             ExportScope scope = CurrentScope;
-            _extLabel.Text = f == ExportFormat.Pdf ? ".pdf" : (f == ExportFormat.Jpg ? ".jpg" : ".png");
+            _extLabel.Text = f == ExportFormat.Pdf ? ".pdf" : (f == ExportFormat.Jpg ? ".jpg" : (f == ExportFormat.Png ? ".png" : ".tiff"));
             string name = (_nameBox.Text ?? string.Empty).Trim();
             if (name.Length == 0) name = "Имя_файла";
             int count = scope == ExportScope.CurrentPage || _pages.Count == 1 ? 1 : _pages.Count;
@@ -294,9 +294,13 @@ namespace AISoftScan
                     ? "Будет создан один PDF-файл: " + name + ".pdf"
                     : "Будет создан один многостраничный PDF: " + count + " стр., файл " + name + ".pdf";
             }
-            else if (count == 1)
+            else if (count == 1 && f != ExportFormat.Tiff)
             {
                 _summaryText.Text = "Будет создан один файл " + (f == ExportFormat.Jpg ? "JPG" : "PNG") + ": " + name + _extLabel.Text;
+            }
+            else if (f == ExportFormat.Tiff)
+            {
+                _summaryText.Text = "Будет создан один многостраничный TIFF (LZW): " + count + " стр., файл " + name + ".tiff";
             }
             else
             {

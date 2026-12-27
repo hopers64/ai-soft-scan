@@ -295,7 +295,7 @@ namespace AISoftScan.Tests
                 Border about = F<Border>(w, "_aboutOverlay");
                 Check(about.Visibility == Visibility.Visible && F<bool>(w, "_aboutOpen"), "Окно «О программе» открывается");
                 string aboutText = CollectText(about);
-                Check(aboutText.Contains("Разработано и проверено") && aboutText.Contains("Колычев А.А.") && aboutText.Contains("AI Soft"), "О программе содержит обязательную подпись");
+                Check(aboutText.Contains("Разработано и проверено") && aboutText.Contains("Колычев А.А.") && aboutText.Contains("KASOFT-Ai"), "О программе содержит обязательную подпись");
                 SaveWindow(w, "08-about.png");
                 Call(w, "HideAbout"); Pump(100);
                 Check(about.Visibility == Visibility.Collapsed && !F<bool>(w, "_aboutOpen"), "Окно «О программе» закрывается");
@@ -355,13 +355,13 @@ namespace AISoftScan.Tests
                 AwaitOnUi(delegate { return (Task)Call(wRef, "CheckForUpdatesAsync", false); }, 15000, "Проверка обновлений");
                 Pump(250);
                 Check(F<Border>(w, "_updateBanner").Visibility == Visibility.Visible, "Плашка обновления появляется после проверки канала");
-                Check(F<TextBlock>(w, "_updateTitle").Text.Contains("1.2.1"), "Плашка сообщает о версии 1.2.1: " + F<TextBlock>(w, "_updateTitle").Text);
+                Check(F<TextBlock>(w, "_updateTitle").Text.Contains("2.0.1"), "Плашка сообщает о версии 2.0.1: " + F<TextBlock>(w, "_updateTitle").Text);
                 Check(F<Button>(w, "_updatePrimaryButton").IsEnabled && F<Button>(w, "_updatePrimaryButton").Visibility == Visibility.Visible, "Кнопка «Обновить» доступна");
                 SaveWindow(w, "12-update-banner.png");
 
                 // Промежуточное состояние загрузки для визуальной проверки (реальная загрузка проверяется ниже).
                 SetF(w, "_updateDownloading", true);
-                F<TextBlock>(w, "_updateTitle").Text = "Загружаем обновление 1.2.1";
+                F<TextBlock>(w, "_updateTitle").Text = "Загружаем обновление 2.0.1";
                 F<TextBlock>(w, "_updateSubtitle").Text = "Загрузка… 42% · 230 КБ из 547 КБ";
                 F<Border>(w, "_updateProgressTrack").Visibility = Visibility.Visible;
                 F<Border>(w, "_updateProgressTrack").UpdateLayout();
@@ -381,7 +381,7 @@ namespace AISoftScan.Tests
                 ud.Left = -20000; ud.Top = -10000; ud.ShowInTaskbar = false;
                 ud.Show(); Pump(300);
                 SaveVisual((FrameworkElement)ud.Content, "14-update-dialog.png");
-                Check(F<TextBlock>(ud, "_statusTitle").Text.Contains("1.2.1"), "Окно обновлений показывает доступную версию: " + F<TextBlock>(ud, "_statusTitle").Text);
+                Check(F<TextBlock>(ud, "_statusTitle").Text.Contains("2.0.1"), "Окно обновлений показывает доступную версию: " + F<TextBlock>(ud, "_statusTitle").Text);
                 Check(F<TextBox>(ud, "_feedBox").Text.EndsWith("ui-test-feed\\stable", StringComparison.OrdinalIgnoreCase), "Окно обновлений отображает адрес канала");
                 ud.Close(); Pump(120);
 
@@ -392,7 +392,7 @@ namespace AISoftScan.Tests
                 Pump(250);
                 UpdateManifest pending = F<UpdateManifest>(w, "_pendingUpdate");
                 string downloaded = F<string>(w, "_downloadedInstallerPath");
-                Check(pending != null && pending.Version == "1.2.1" && !string.IsNullOrEmpty(downloaded) && File.Exists(downloaded), "Обновление 1.2.1 загружено в локальный кэш");
+                Check(pending != null && pending.Version == "2.0.1" && !string.IsNullOrEmpty(downloaded) && File.Exists(downloaded), "Обновление 2.0.1 загружено в локальный кэш");
                 Check(downloaded != null && File.Exists(downloaded) && UpdateHash.EqualsHex(UpdateHash.Sha256File(downloaded), pending.Installer.Sha256), "SHA-256 загруженного установщика совпадает с подписанным манифестом");
                 Check(F<TextBlock>(w, "_updateTitle").Text.Contains("готово к установке"), "Плашка перешла в состояние «готово к установке»");
                 Check(F<Button>(w, "_updatePrimaryButton").Content is StackPanel && F<TextBlock>(w, "_updateSubtitle").Text.Contains("SHA-256"), "Плашка показывает подтверждение SHA-256");
@@ -409,7 +409,7 @@ namespace AISoftScan.Tests
 
                 // «Позже» скрывает плашку и запоминает пропущенную версию; ручная проверка снова её показывает.
                 Call(w, "OnUpdateLaterClicked"); Pump(100);
-                Check(F<Border>(w, "_updateBanner").Visibility != Visibility.Visible && upSettings.SkippedUpdateVersion == "1.2.1", "«Позже» скрывает плашку и запоминает версию");
+                Check(F<Border>(w, "_updateBanner").Visibility != Visibility.Visible && upSettings.SkippedUpdateVersion == "2.0.1", "«Позже» скрывает плашку и запоминает версию");
                 AwaitOnUi(delegate { return (Task)Call(wRef, "CheckForUpdatesAsync", false); }, 15000, "Повторная автоматическая проверка");
                 Pump(150);
                 Check(F<Border>(w, "_updateBanner").Visibility != Visibility.Visible, "Пропущенная версия не показывается при автоматической проверке повторно");

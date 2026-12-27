@@ -14,7 +14,7 @@ namespace AISoftScan
             List<string> paths = new List<string>();
             string folder = plan.Folder;
             string baseName = (plan.BaseName ?? string.Empty).Trim();
-            if (plan.Format == ExportFormat.Pdf)
+            if (plan.Format == ExportFormat.Pdf || plan.Format == ExportFormat.Tiff)
             {
                 paths.Add(Path.Combine(folder, baseName + ".pdf"));
                 return paths.ToArray();
@@ -87,7 +87,7 @@ namespace AISoftScan
             string baseName = plan.BaseName.Trim();
             string[] finalPaths = GetOutputPaths(plan, pages.Count);
             int expectedFiles = finalPaths.Length;
-            if (plan.Format == ExportFormat.Pdf)
+            if (plan.Format == ExportFormat.Pdf || plan.Format == ExportFormat.Tiff)
             {
                 // Для PDF-фрагмента и полного документа создаётся один файл.
                 expectedFiles = 1;
@@ -96,7 +96,7 @@ namespace AISoftScan
             {
                 expectedFiles = 1;
             }
-            if (plan.Format != ExportFormat.Pdf && expectedFiles != selectedPages.Count)
+            if (plan.Format != ExportFormat.Pdf && plan.Format != ExportFormat.Tiff && expectedFiles != selectedPages.Count)
                 throw new InvalidOperationException("Внутренняя ошибка: количество файлов не совпадает с количеством страниц.");
 
             List<string> tempFiles = new List<string>();
@@ -112,6 +112,24 @@ namespace AISoftScan
                     string temp = Path.Combine(folder, "." + baseName + "." + tokenPart + ".part");
                     tempFiles.Add(temp);
                     PdfWriter.Write(temp, selectedPages, progress, token);
+                }
+                else if (plan.Format == ExportFormat.Tiff)
+                {
+                    string temp = Path.Combine(folder, "." + baseName + "." + tokenPart + ".part");
+                    tempFiles.Add(temp);
+                    System.Windows.Media.Imaging.TiffBitmapEncoder encoder = new System.Windows.Media.Imaging.TiffBitmapEncoder();
+                    encoder.Compression = System.Windows.Media.Imaging.TiffCompressOption.Lzw;
+                    for (int i = 0; i < selectedPages.Count; i++)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (progress != null) progress(i, selectedPages.Count, string.Format("Страница {0} из {1} · кодирование TIFF", i + 1, selectedPages.Count));
+                        System.Windows.Media.Imaging.BitmapSource rendered = Imaging.RenderPage(selectedPages[i]);
+                        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rendered));
+                    }
+                    using (FileStream fs = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    {
+                        encoder.Save(fs); fs.Flush(true);
+                    }
                 }
                 else
                 {
@@ -140,8 +158,8 @@ namespace AISoftScan
                 if (progress != null) progress(selectedPages.Count, selectedPages.Count, "Запись файлов");
                 for (int i = 0; i < tempFiles.Count; i++)
                 {
-                    string dest = plan.Format == ExportFormat.Pdf
-                        ? Path.Combine(folder, baseName + ".pdf")
+                    string dest = plan.Format == ExportFormat.Pdf || plan.Format == ExportFormat.Tiff
+                        ? Path.Combine(folder, baseName + plan.Extension)
                         : finalPaths[i];
                     File.Copy(tempFiles[i], dest, true);
                     result.Files.Add(dest);

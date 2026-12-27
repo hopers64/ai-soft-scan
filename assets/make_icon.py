@@ -51,8 +51,8 @@ cx, cy = p(48, 32)
 draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(220, 235, 255, 255))
 
 # Сохраняем исходник и ICO.
-master = HERE / "app-icon-512.png"
+master = HERE / "app-2.0.png"
 canvas.resize((512, 512), Image.LANCZOS).save(master)
 icosizes = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
-canvas.resize((256, 256), Image.LANCZOS).save(HERE / "app.ico", format="ICO", sizes=icosizes)
+canvas.resize((256, 256), Image.LANCZOS).save(HERE / "app-2.0.ico", format="ICO", sizes=icosizes)
 print("OK", master, (HERE / "app.ico").stat().st_size)

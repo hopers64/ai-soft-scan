@@ -111,7 +111,7 @@ namespace AISoftScan
             aboutCap.Foreground = Ui.Res("Accent");
             aboutStack.Children.Add(aboutCap);
             TextBlock made = new TextBlock();
-            made.Text = "Разработано и проверено. Колычев А.А. · AI Soft";
+            made.Text = "Разработано и проверено. Колычев А.А. · " + BuildInfo.Publisher;
             made.FontSize = 16;
             made.FontWeight = FontWeights.SemiBold;
             made.Foreground = Ui.Res("TextPrimary");
@@ -140,7 +140,7 @@ namespace AISoftScan
             footer.Margin = new Thickness(0, 22, 0, 0);
             footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            TextBlock copy = Ui.Text("© 2026 AI Soft · Все права защищены", "Text.Muted");
+            TextBlock copy = Ui.Text("© 2026 " + BuildInfo.Publisher + " · Все права защищены", "Text.Muted");
             copy.VerticalAlignment = VerticalAlignment.Center;
             footer.Children.Add(copy);
             Button close = new Button();

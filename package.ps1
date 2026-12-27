@@ -66,7 +66,7 @@ Copy-Item -LiteralPath $baseSetup -Destination (Join-Path $bundle ("AI-Soft-Scan
 Copy-Item -LiteralPath $baselineSetup -Destination (Join-Path $bundle 'baseline\AI-Soft-Scan-Setup-1.1.0.exe')
 Copy-Item -LiteralPath (Join-Path $project 'release-notes\README.txt') -Destination (Join-Path $bundle 'README.txt')
 Copy-Item -LiteralPath (Join-Path $project 'README.md') -Destination (Join-Path $bundle 'README.md')
-Copy-Item -LiteralPath (Join-Path $project 'report\REPORT-1.2.0.md') -Destination (Join-Path $bundle 'REPORT-1.2.0.md') -ErrorAction SilentlyContinue
+Get-ChildItem -LiteralPath (Join-Path $project 'report') -Filter 'REPORT-*.md' -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $bundle $_.Name) -Force }
 Copy-Item -LiteralPath (Join-Path $project 'release-notes\DemoUpdate.cmd') -Destination (Join-Path $bundle 'DemoUpdate.cmd')
 Copy-Item -LiteralPath (Join-Path $project 'tools\bin\AISoftScan.DemoFeed.exe') -Destination (Join-Path $bundle 'Tools\AISoftScan.DemoFeed.exe')
 Copy-Item -Path (Join-Path $project 'demo\*') -Destination (Join-Path $bundle 'demo')

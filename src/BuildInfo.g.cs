@@ -4,28 +4,29 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("AI Soft Scan")]
 [assembly: AssemblyDescription("Сканирование документов для Kayocera MA2001w")]
-[assembly: AssemblyCompany("AI Soft")]
-[assembly: AssemblyProduct("AI Soft Scan \u2014 Scan Studio")]
-[assembly: AssemblyCopyright("© 2026 AI Soft. Колычев А.А.")]
+[assembly: AssemblyCompany("KASOFT-Ai")]
+[assembly: AssemblyProduct("AI Soft Scan")]
+[assembly: AssemblyCopyright("© 2026 KASOFT-Ai. Колычев А.А.")]
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
-[assembly: AssemblyInformationalVersion("1.2.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyInformationalVersion("2.0.0")]
 
 namespace AISoftScan
 {
     public static class BuildInfo
     {
-        public const string Version = "1.2.0";
+        public const string Version = "2.0.0";
         public const string Channel = "stable";
-        public const string Title = "AI Soft Scan 1.2.0";
+        public const string Title = "AI Soft Scan 2.0.0";
+        public const string Publisher = "KASOFT-Ai";
         public const string DefaultUpdateFeedUrl = "";
         public static readonly string[] ReleaseNotes = new string[]
         {
-            "Новый интерфейс: светлая документная тема, синий акцент, спокойная типографика",
-            "Переработаны экран сканера, параметры, лента страниц, диагностика и диалоги",
-            "Обновлены иконка приложения, установщик и окно обновлений",
-            "Сохранены все возможности сканирования, PDF/JPG/PNG и автообновления"
+            "Новый процесс обновления: окно с этапами и прогресс-баром установки",
+            "Профили сканирования, улучшение документов, выравнивание и удаление пустых страниц",
+            "Дублирование и вставка страниц, отмена и повтор действий, экспорт TIFF",
+            "Издатель KASOFT-Ai, новая иконка 2.0 и исправление значка в меню «Пуск»"
         };
     }
 }

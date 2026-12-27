@@ -31,7 +31,25 @@ namespace AISoftScan.Updater
                 if (!File.Exists(statePath)) return 3;
                 _updatesDir = Path.GetDirectoryName(statePath);
                 _localRoot = Directory.GetParent(_updatesDir).FullName;
-                return Apply(statePath);
+                if (string.Equals(Environment.GetEnvironmentVariable("AISOFT_UPDATER_NO_UI"), "1", StringComparison.OrdinalIgnoreCase)) return Apply(statePath, null);
+                UpdaterState displayState = UpdateJson.Deserialize<UpdaterState>(File.ReadAllBytes(statePath));
+                Application app = new Application();
+                app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                UpdateProgressWindow window = new UpdateProgressWindow(displayState, _updatesDir, app);
+                int exitCode = 1;
+                Thread worker = new Thread(delegate()
+                {
+                    exitCode = Apply(statePath, delegate(int percent, string message)
+                    {
+                        if (app.Dispatcher.CheckAccess()) window.SetState(percent, message);
+                        else app.Dispatcher.BeginInvoke(new Action(delegate { window.SetState(percent, message); }));
+                    });
+                    app.Dispatcher.BeginInvoke(new Action(delegate { window.Finish(exitCode); }));
+                });
+                worker.IsBackground = true;
+                worker.Start();
+                app.Run(window);
+                return exitCode;
             }
             catch (Exception ex)
             {
@@ -41,7 +59,13 @@ namespace AISoftScan.Updater
             }
         }
 
-        private static int Apply(string statePath)
+        private static void Report(Action<int, string> progress, int percent, string message)
+        {
+            if (progress == null) return;
+            try { progress(percent, message); } catch { }
+        }
+
+        private static int Apply(string statePath, Action<int, string> progress)
         {
             UpdaterState state = UpdateJson.Deserialize<UpdaterState>(File.ReadAllBytes(statePath));
             if (state == null || string.IsNullOrWhiteSpace(state.Token) || string.IsNullOrWhiteSpace(state.ToVersion) || string.IsNullOrWhiteSpace(state.InstallDir))
@@ -49,31 +73,39 @@ namespace AISoftScan.Updater
             if (state.HealthTimeoutSeconds <= 0) state.HealthTimeoutSeconds = 30;
             Log("BEGIN token=" + state.Token + " from=" + state.FromVersion + " to=" + state.ToVersion + " pid=" + state.ParentPid + " dir=" + state.InstallDir);
 
+            Report(progress, 0, "Ожидаем закрытия AI Soft Scan…");
             WaitForParentExit(state.ParentPid, 60000);
+            Report(progress, 6, "Проверяем целостность установщика…");
 
             if (!File.Exists(state.InstallerPath))
             {
+                Report(progress, -1, "Файл обновления не найден. Установленная версия не изменена.");
                 return AbortBeforeInstall(state, "Файл обновления не найден. Установленная версия не изменена.");
             }
             string actualHash = UpdateHash.Sha256File(state.InstallerPath);
             if (!UpdateHash.EqualsHex(actualHash, state.InstallerSha256))
             {
+                Report(progress, -1, "Контрольная сумма установщика не совпадает с подписанным манифестом. Установка отменена.");
                 return AbortBeforeInstall(state, "Контрольная сумма установщика не совпадает с подписанным манифестом. Установка отменена.");
             }
 
+            Report(progress, 15, "Устанавливаем файлы AI Soft Scan " + state.ToVersion + "…");
             string installLog = Path.Combine(_updatesDir, "install-" + state.ToVersion + ".log");
-            int installExit = RunInstaller(state.InstallerPath, state.InstallDir, installLog, 180000);
+            string installProgress = Path.Combine(_updatesDir, "install-progress.txt");
+            try { if (File.Exists(installProgress)) File.Delete(installProgress); } catch { }
+            int installExit = RunInstaller(state.InstallerPath, state.InstallDir, installLog, 180000, progress, installProgress, 15, 82, "Устанавливаем файлы…");
+            Report(progress, 86, "Проверяем установленную версию…");
             string installedVersion = ReadInstalledVersion(state.InstallDir);
             Log("INSTALL exit=" + installExit + " installedVersion=" + installedVersion);
             if (installExit != 0 || !VersionsEqual(installedVersion, state.ToVersion))
             {
-                return Rollback(state, "Установщик завершился с кодом " + installExit + ", установленная версия: " + (installedVersion ?? "не определена") + ".");
+                return Rollback(state, "Установщик завершился с кодом " + installExit + ", установленная версия: " + (installedVersion ?? "не определена") + ".", progress);
             }
 
             string appExe = Path.Combine(state.InstallDir, state.AppExeName);
             if (!File.Exists(appExe))
             {
-                return Rollback(state, "После установки не найден исполняемый файл приложения.");
+                return Rollback(state, "После установки не найден исполняемый файл приложения.", progress);
             }
 
             string healthFile = Path.Combine(_updatesDir, "health", state.Token + ".ok");
@@ -90,11 +122,13 @@ namespace AISoftScan.Updater
                 psi.UseShellExecute = false;
                 started = Process.Start(psi);
                 Log("NEW APP started pid=" + (started != null ? started.Id : -1));
-                string healthyVersion = WaitForHealth(healthFile, state.ToVersion, state.HealthTimeoutSeconds);
+                Report(progress, 90, "Запускаем AI Soft Scan " + state.ToVersion + "…");
+                string healthyVersion = WaitForHealth(healthFile, state.ToVersion, state.HealthTimeoutSeconds, progress);
                 if (healthyVersion != null)
                 {
                     Log("HEALTH OK version=" + healthyVersion);
                     WriteResult(state, "success", "Обновление до версии " + state.ToVersion + " установлено.");
+                    Report(progress, 100, "AI Soft Scan " + state.ToVersion + " установлен");
                     return 0;
                 }
             }
@@ -107,7 +141,7 @@ namespace AISoftScan.Updater
                 if (started != null && !started.HasExited) started.Kill();
             }
             catch { }
-            return Rollback(state, "Новая версия " + state.ToVersion + " не подтвердила успешный запуск за " + state.HealthTimeoutSeconds + " с.");
+            return Rollback(state, "Новая версия " + state.ToVersion + " не подтвердила успешный запуск за " + state.HealthTimeoutSeconds + " с.", progress);
         }
 
         private static int AbortBeforeInstall(UpdaterState state, string message)
@@ -118,15 +152,17 @@ namespace AISoftScan.Updater
             return 1;
         }
 
-        private static int Rollback(UpdaterState state, string reason)
+        private static int Rollback(UpdaterState state, string reason, Action<int, string> progress)
         {
             Log("ROLLBACK START: " + reason);
+            Report(progress, 30, "Новая версия не запустилась. Восстанавливаем предыдущую…");
             string prevPath = state.PreviousInstallerPath;
             if (string.IsNullOrWhiteSpace(prevPath) || !File.Exists(prevPath))
             {
                 string msg = "Не удалось обновить AI Soft Scan до версии " + state.ToVersion + ". " + reason + " Резервный установщик не найден. Установите предыдущую версию вручную.";
                 Log("ROLLBACK UNAVAILABLE: " + msg);
                 WriteResult(state, "failed", msg);
+                Report(progress, -1, msg);
                 try { MessageBox.Show(msg, "AI Soft Scan · Обновление", MessageBoxButton.OK, MessageBoxImage.Error); } catch { }
                 LaunchExisting(state, "--rollback-notice \"" + EscapeArg("Обновление не удалось. Запущена установленная версия.") + "\"");
                 return 1;
@@ -137,11 +173,14 @@ namespace AISoftScan.Updater
                 string msg = "Не удалось обновить AI Soft Scan до версии " + state.ToVersion + ". " + reason + " Резервный установщик повреждён. Установите предыдущую версию вручную.";
                 Log("ROLLBACK CACHE CORRUPT: " + msg);
                 WriteResult(state, "failed", msg);
+                Report(progress, -1, msg);
                 try { MessageBox.Show(msg, "AI Soft Scan · Обновление", MessageBoxButton.OK, MessageBoxImage.Error); } catch { }
                 return 1;
             }
             string logFile = Path.Combine(_updatesDir, "rollback-" + state.PreviousVersion + ".log");
-            int exit = RunInstaller(prevPath, state.InstallDir, logFile, 180000);
+            string rollbackProgress = Path.Combine(_updatesDir, "rollback-progress.txt");
+            try { if (File.Exists(rollbackProgress)) File.Delete(rollbackProgress); } catch { }
+            int exit = RunInstaller(prevPath, state.InstallDir, logFile, 180000, progress, rollbackProgress, 30, 92, "Восстанавливаем версию " + state.PreviousVersion + "…");
             string installed = ReadInstalledVersion(state.InstallDir);
             Log("ROLLBACK INSTALL exit=" + exit + " installed=" + installed);
             if (exit != 0 || !VersionsEqual(installed, state.PreviousVersion))
@@ -149,11 +188,13 @@ namespace AISoftScan.Updater
                 string msg = "Не удалось восстановить предыдущую версию AI Soft Scan автоматически. Причина обновления: " + reason + " Установите версию " + state.PreviousVersion + " вручную.";
                 Log("ROLLBACK FAILED: " + msg);
                 WriteResult(state, "failed", msg);
+                Report(progress, -1, msg);
                 try { MessageBox.Show(msg, "AI Soft Scan · Обновление", MessageBoxButton.OK, MessageBoxImage.Error); } catch { }
                 return 1;
             }
             string notice = "Обновление до версии " + state.ToVersion + " не удалось. Восстановлена версия " + state.PreviousVersion + ".";
             WriteResult(state, "rolled_back", notice + " Причина: " + reason);
+            Report(progress, 100, "Восстановлена версия " + state.PreviousVersion);
             LaunchExisting(state, "--rollback-notice \"" + EscapeArg(notice) + "\"");
             Log("ROLLBACK OK version=" + installed);
             return 0;
@@ -173,11 +214,11 @@ namespace AISoftScan.Updater
             Thread.Sleep(250);
         }
 
-        private static int RunInstaller(string installerPath, string installDir, string logFile, int timeoutMs)
+        private static int RunInstaller(string installerPath, string installDir, string logFile, int timeoutMs, Action<int, string> progress, string progressFile, int percentFrom, int percentTo, string defaultMessage)
         {
             ProcessStartInfo psi = new ProcessStartInfo();
             psi.FileName = installerPath;
-            psi.Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1 /DIR=\"" + installDir + "\" /LOG=\"" + logFile + "\"";
+            psi.Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1 /DIR=\"" + installDir + "\" /LOG=\"" + logFile + "\" /PROGRESS=\"" + progressFile + "\"";
             psi.UseShellExecute = false;
             psi.CreateNoWindow = true;
             psi.WorkingDirectory = Path.GetDirectoryName(installerPath);
@@ -185,10 +226,31 @@ namespace AISoftScan.Updater
             using (Process p = Process.Start(psi))
             {
                 if (p == null) return -1;
-                if (!p.WaitForExit(timeoutMs))
+                Stopwatch watch = Stopwatch.StartNew();
+                while (!p.WaitForExit(100))
                 {
-                    try { p.Kill(); } catch { }
-                    return -2;
+                    if (watch.ElapsedMilliseconds > timeoutMs)
+                    {
+                        try { p.Kill(); } catch { }
+                        return -2;
+                    }
+                    if (progress != null)
+                    {
+                        try
+                        {
+                            if (File.Exists(progressFile))
+                            {
+                                string[] lines = File.ReadAllLines(progressFile);
+                                int raw;
+                                if (lines.Length > 0 && int.TryParse(lines[0].Trim(), out raw))
+                                {
+                                    int mapped = percentFrom + (int)Math.Round((percentTo - percentFrom) * Math.Max(0, Math.Min(100, raw)) / 100.0);
+                                    Report(progress, mapped, lines.Length > 1 && !string.IsNullOrWhiteSpace(lines[1]) ? lines[1] : defaultMessage);
+                                }
+                            }
+                        }
+                        catch { }
+                    }
                 }
                 return p.ExitCode;
             }
@@ -214,11 +276,17 @@ namespace AISoftScan.Updater
             catch { return string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase); }
         }
 
-        private static string WaitForHealth(string healthFile, string expectedVersion, int timeoutSeconds)
+        private static string WaitForHealth(string healthFile, string expectedVersion, int timeoutSeconds, Action<int, string> progress)
         {
             Stopwatch sw = Stopwatch.StartNew();
+            int lastPercent = -1;
             while (sw.Elapsed.TotalSeconds < timeoutSeconds)
             {
+                if (progress != null)
+                {
+                    int percent = 90 + Math.Min(8, (int)(sw.Elapsed.TotalSeconds / Math.Max(1, timeoutSeconds) * 8));
+                    if (percent != lastPercent) { lastPercent = percent; Report(progress, percent, "Проверяем запуск новой версии…"); }
+                }
                 try
                 {
                     if (File.Exists(healthFile))

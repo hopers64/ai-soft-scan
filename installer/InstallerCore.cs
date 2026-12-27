@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
 using System.Security.Principal;
 using System.Text;
@@ -30,6 +31,7 @@ namespace AISoftScan.Setup
         public bool IsElevated;
         public bool MachineWide;
         public string ResultPath;
+        public string ProgressPath;
     }
 
     [DataContract]
@@ -47,6 +49,7 @@ namespace AISoftScan.Setup
     {
         public const string AppExeName = "AI Soft Scan.exe";
         public const string UpdaterExeName = "AISoftScan.Updater.exe";
+        public const string IconFileName = "AISoftScan.2.ico";
         public const string UninstallerExeName = "unins000.exe";
         public const string DefaultUninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AISoftScan";
         public const string UninstallKeyGuid = "{8D6A2C91-7A8F-4E31-9C6C-2A1D6A9B1F10}";
@@ -78,6 +81,7 @@ namespace AISoftScan.Setup
                 if (low.StartsWith("/dir=")) { o.InstallDir = Unquote(a.Substring(5)); o.ExplicitDir = true; }
                 else if (low.StartsWith("/log=")) { o.LogPath = Unquote(a.Substring(5)); }
                 else if (low.StartsWith("/result=")) { o.ResultPath = Unquote(a.Substring(8)); }
+                else if (low.StartsWith("/progress=")) { o.ProgressPath = Unquote(a.Substring(10)); }
             }
             return o;
         }
@@ -184,6 +188,21 @@ namespace AISoftScan.Setup
             InstallOutcome outcome = new InstallOutcome();
             List<string> log = new List<string>();
             Action<string> L = delegate(string m) { string line = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) + " " + m; log.Add(line); try { if (!string.IsNullOrWhiteSpace(options.LogPath)) { string d = Path.GetDirectoryName(Path.GetFullPath(options.LogPath)); if (!string.IsNullOrEmpty(d)) Directory.CreateDirectory(d); File.AppendAllText(options.LogPath, line + Environment.NewLine, new UTF8Encoding(false)); } } catch { } };
+            Action<int, string> R = delegate(int percent, string message)
+            {
+                if (progress != null) { try { progress(message); } catch { } }
+                try
+                {
+                    if (!string.IsNullOrWhiteSpace(options.ProgressPath))
+                    {
+                        string path = Path.GetFullPath(options.ProgressPath);
+                        string dir = Path.GetDirectoryName(path);
+                        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                        File.WriteAllText(path, percent.ToString(CultureInfo.InvariantCulture) + "\n" + message, new UTF8Encoding(false));
+                    }
+                }
+                catch { }
+            };
             try
             {
                 string version = BuildInfo.Version;
@@ -191,23 +210,27 @@ namespace AISoftScan.Setup
                 outcome.InstallDir = installDir;
                 outcome.MachineWide = options.MachineWide;
                 L("Install start version=" + version + " dir=" + installDir + " silent=" + options.Silent + " update=" + options.Update + " machineWide=" + options.MachineWide + " elevated=" + IsCurrentProcessElevated());
-                if (progress != null) progress("Подготовка папки установки…");
+                R(5, "Подготовка папки установки…");
                 Directory.CreateDirectory(installDir);
                 Assembly asm = Assembly.GetExecutingAssembly();
                 byte[] appBytes = ReadResource(asm, "AISoftScan.Setup.Payload.App.exe", true);
                 byte[] updaterBytes = ReadResource(asm, "AISoftScan.Setup.Payload.Updater.exe", true);
                 string readme = Encoding.UTF8.GetString(ReadResource(asm, "AISoftScan.Setup.Payload.Readme.txt", false));
+                byte[] iconBytes = ReadResource(asm, "AISoftScan.Setup.Payload.Icon.ico", false);
                 string appTarget = Path.Combine(installDir, AppExeName);
                 string updaterTarget = Path.Combine(installDir, UpdaterExeName);
+                string iconTarget = Path.Combine(installDir, IconFileName);
                 string appTemp = appTarget + ".new";
                 string updaterTemp = updaterTarget + ".new";
                 WriteFileDurable(appTemp, appBytes);
+                R(18, "Распаковка приложения и агента обновлений…");
                 WriteFileDurable(updaterTemp, updaterBytes);
-                if (progress != null) progress("Устанавливаем приложение и агент обновлений…");
+                R(30, "Устанавливаем приложение и агент обновлений…");
                 // Оба новых файла уже подготовлены; заменяем целиком.
                 File.Copy(appTemp, appTarget, true);
                 File.Copy(updaterTemp, updaterTarget, true);
                 TryDelete(appTemp); TryDelete(updaterTemp);
+                WriteFileDurable(iconTarget, iconBytes);
                 string readmeTarget = Path.Combine(installDir, "README.txt");
                 File.WriteAllText(readmeTarget, readme, new UTF8Encoding(false));
                 InstallRecord record = new InstallRecord();
@@ -219,12 +242,14 @@ namespace AISoftScan.Setup
                 record.InstalledUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
                 record.MachineWide = options.MachineWide;
                 WriteTextAtomic(Path.Combine(installDir, "install.json"), UpdateJson.Serialize(record));
+                R(46, "Файлы приложения записаны");
                 L("Payload copied: app=" + appBytes.Length + " updater=" + updaterBytes.Length);
 
                 string self = Assembly.GetExecutingAssembly().Location;
                 string uninstaller = Path.Combine(installDir, UninstallerExeName);
                 try { File.Copy(self, uninstaller, true); L("Uninstaller copied"); }
                 catch (Exception ex) { outcome.Warnings.Add("Не удалось создать деинсталлятор: " + ex.Message); L("WARN uninstaller: " + ex.Message); }
+                R(56, "Деинсталлятор подготовлен");
 
                 // Копия установщика для автоматического отката.
                 try
@@ -236,15 +261,16 @@ namespace AISoftScan.Setup
                     L("Installer cached for rollback: " + cacheFile);
                 }
                 catch (Exception ex) { outcome.Warnings.Add("Кэш установщика не создан: " + ex.Message); L("WARN cache: " + ex.Message); }
+                R(66, "Резервная копия для отката сохранена");
 
                 if (!options.NoShortcuts)
                 {
-                    if (progress != null) progress("Создаём ярлыки…");
-                    if (CreateShortcut(StartMenuShortcutPath(options.MachineWide), appTarget, installDir, "AI Soft Scan — сканирование документов")) L("Shortcut Start Menu created");
+                    R(75, "Создаём ярлыки и обновляем иконку…");
+                    if (CreateShortcut(StartMenuShortcutPath(options.MachineWide), appTarget, installDir, "AI Soft Scan — сканирование документов", iconTarget)) L("Shortcut Start Menu created");
                     else outcome.Warnings.Add("Ярлык в меню «Пуск» не создан: среда запуска запрещает запись в меню. Запускайте «AI Soft Scan.exe» из папки установки.");
                     if (options.DesktopShortcut)
                     {
-                        if (CreateShortcut(DesktopShortcutPath(options.MachineWide), appTarget, installDir, "AI Soft Scan — сканирование документов")) L("Shortcut Desktop created");
+                        if (CreateShortcut(DesktopShortcutPath(options.MachineWide), appTarget, installDir, "AI Soft Scan — сканирование документов", iconTarget)) L("Shortcut Desktop created");
                         else outcome.Warnings.Add("Ярлык на рабочем столе не создан: среда запуска запрещает запись. Запускайте «AI Soft Scan.exe» из папки установки.");
                     }
                 }
@@ -257,9 +283,11 @@ namespace AISoftScan.Setup
                     }
                     catch (Exception ex) { outcome.Warnings.Add("Запись в реестр не выполнена: " + ex.Message); L("WARN registry: " + ex.Message); }
                 }
+                R(92, "Обновляем запись программы в системе…");
+                NotifyShellIconChanged();
                 outcome.Success = true;
                 outcome.Message = "AI Soft Scan " + version + " установлен.";
-                if (progress != null) progress(outcome.Message);
+                R(100, "Установка завершена");
                 L("Install success, warnings=" + outcome.Warnings.Count);
                 return outcome;
             }
@@ -296,7 +324,7 @@ namespace AISoftScan.Setup
                     catch (Exception ex) { outcome.Warnings.Add("Не удалось удалить запись реестра: " + ex.Message); L("WARN registry delete: " + ex.Message); }
                 }
                 string running = Assembly.GetExecutingAssembly().Location;
-                string[] names = new string[] { AppExeName, UpdaterExeName, "README.txt", "install.json", AppExeName + ".new", UpdaterExeName + ".new" };
+                string[] names = new string[] { AppExeName, UpdaterExeName, IconFileName, "README.txt", "install.json", AppExeName + ".new", UpdaterExeName + ".new" };
                 foreach (string name in names)
                 {
                     string path = Path.Combine(installDir, name);
@@ -523,7 +551,7 @@ namespace AISoftScan.Setup
                 if (key == null) throw new InvalidOperationException("Не удалось открыть раздел реестра " + (machineWide ? "HKLM" : "HKCU") + ".");
                 key.SetValue("DisplayName", "AI Soft Scan", RegistryValueKind.String);
                 key.SetValue("DisplayVersion", version, RegistryValueKind.String);
-                key.SetValue("Publisher", "AI Soft", RegistryValueKind.String);
+                key.SetValue("Publisher", BuildInfo.Publisher, RegistryValueKind.String);
                 key.SetValue("DisplayIcon", Path.Combine(installDir, AppExeName) + ",0", RegistryValueKind.String);
                 key.SetValue("InstallLocation", installDir, RegistryValueKind.String);
                 string scopeArg = machineWide ? " /ALLUSERS=1" : string.Empty;
@@ -533,7 +561,7 @@ namespace AISoftScan.Setup
                 key.SetValue("EstimatedSize", (int)Math.Max(1, estimatedBytes / 1024), RegistryValueKind.DWord);
                 key.SetValue("NoModify", 1, RegistryValueKind.DWord);
                 key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
-                key.SetValue("Comments", "Сканирование документов для Kayocera MA2001w. AI Soft", RegistryValueKind.String);
+                key.SetValue("Comments", "Сканирование документов для Kayocera MA2001w. " + BuildInfo.Publisher, RegistryValueKind.String);
             }
         }
 
@@ -557,7 +585,7 @@ namespace AISoftScan.Setup
             return null;
         }
 
-        private static bool CreateShortcut(string shortcutPath, string targetPath, string workingDir, string description)
+        private static bool CreateShortcut(string shortcutPath, string targetPath, string workingDir, string description, string iconPath)
         {
             try
             {
@@ -569,7 +597,7 @@ namespace AISoftScan.Setup
                 dynamic lnk = shell.CreateShortcut(shortcutPath);
                 lnk.TargetPath = targetPath;
                 lnk.WorkingDirectory = workingDir;
-                lnk.IconLocation = targetPath + ",0";
+                lnk.IconLocation = ((!string.IsNullOrEmpty(iconPath) && File.Exists(iconPath)) ? iconPath : targetPath) + ",0";
                 lnk.Description = description;
                 lnk.Save();
                 return File.Exists(shortcutPath);
@@ -627,6 +655,14 @@ namespace AISoftScan.Setup
         private static void TryDelete(string path)
         {
             try { if (File.Exists(path)) File.Delete(path); } catch { }
+        }
+
+        [DllImport("shell32.dll")]
+        private static extern void SHChangeNotify(int eventId, int flags, IntPtr item1, IntPtr item2);
+
+        private static void NotifyShellIconChanged()
+        {
+            try { SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); } catch { }
         }
 
         private static void ScheduleSelfDelete(string runningExe, string installDir)
