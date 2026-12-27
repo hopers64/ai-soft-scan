@@ -113,6 +113,7 @@ namespace AISoftScan
         public string UpdateFeedUrl = string.Empty;
         public string SkippedUpdateVersion = string.Empty;
         public string LastUpdateCheckUtc = string.Empty;
+        public string Theme = "Light";
 
         [XmlIgnore]
         public string DefaultFolder
@@ -144,6 +145,7 @@ namespace AISoftScan
             if (UpdateFeedUrl == null) UpdateFeedUrl = string.Empty;
             if (SkippedUpdateVersion == null) SkippedUpdateVersion = string.Empty;
             if (LastUpdateCheckUtc == null) LastUpdateCheckUtc = string.Empty;
+            if (Theme != "Light" && Theme != "Dark" && Theme != "System") Theme = "Light";
         }
 
         public ScanSettings GetScanSettings()

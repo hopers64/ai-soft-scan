@@ -8,25 +8,25 @@ using System.Reflection;
 [assembly: AssemblyProduct("AI Soft Scan")]
 [assembly: AssemblyCopyright("© 2026 KASOFT-Ai. Колычев А.А.")]
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
-[assembly: AssemblyInformationalVersion("2.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.0")]
+[assembly: AssemblyInformationalVersion("2.1.0")]
 
 namespace AISoftScan
 {
     public static class BuildInfo
     {
-        public const string Version = "2.0.0";
+        public const string Version = "2.1.0";
         public const string Channel = "stable";
-        public const string Title = "AI Soft Scan 2.0.0";
+        public const string Title = "AI Soft Scan 2.1.0";
         public const string Publisher = "KASOFT-Ai";
         public const string DefaultUpdateFeedUrl = "";
         public static readonly string[] ReleaseNotes = new string[]
         {
-            "Новый процесс обновления: окно с этапами и прогресс-баром установки",
-            "Профили сканирования, улучшение документов, выравнивание и удаление пустых страниц",
-            "Дублирование и вставка страниц, отмена и повтор действий, экспорт TIFF",
-            "Издатель KASOFT-Ai, новая иконка 2.0 и исправление значка в меню «Пуск»"
+            "Новый раздел «Настройки»: тема, автообновления, адрес канала, папка и формат сохранения",
+            "Тёмная тема интерфейса и системная тема Windows",
+            "Сохранение параметров сканирования по умолчанию и сброс настроек",
+            "Автопроверка обновлений учитывает настройки; все возможности 2.0 сохранены"
         };
     }
 }

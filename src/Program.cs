@@ -34,7 +34,7 @@ namespace AISoftScan
                 app.DispatcherUnhandledException += OnDispatcherException;
                 AppDomain.CurrentDomain.UnhandledException += OnDomainException;
                 TaskScheduler.UnobservedTaskException += OnTaskException;
-                ThemeLoader.Load();
+                ThemeLoader.Load(SettingsStore.Load().Theme);
                 MainWindow window = new MainWindow();
                 app.MainWindow = window;
                 app.Run(window);

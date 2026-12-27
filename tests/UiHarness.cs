@@ -355,13 +355,13 @@ namespace AISoftScan.Tests
                 AwaitOnUi(delegate { return (Task)Call(wRef, "CheckForUpdatesAsync", false); }, 15000, "Проверка обновлений");
                 Pump(250);
                 Check(F<Border>(w, "_updateBanner").Visibility == Visibility.Visible, "Плашка обновления появляется после проверки канала");
-                Check(F<TextBlock>(w, "_updateTitle").Text.Contains("2.0.1"), "Плашка сообщает о версии 2.0.1: " + F<TextBlock>(w, "_updateTitle").Text);
+                Check(F<TextBlock>(w, "_updateTitle").Text.Contains("2.1.1"), "Плашка сообщает о версии 2.1.1: " + F<TextBlock>(w, "_updateTitle").Text);
                 Check(F<Button>(w, "_updatePrimaryButton").IsEnabled && F<Button>(w, "_updatePrimaryButton").Visibility == Visibility.Visible, "Кнопка «Обновить» доступна");
                 SaveWindow(w, "12-update-banner.png");
 
                 // Промежуточное состояние загрузки для визуальной проверки (реальная загрузка проверяется ниже).
                 SetF(w, "_updateDownloading", true);
-                F<TextBlock>(w, "_updateTitle").Text = "Загружаем обновление 2.0.1";
+                F<TextBlock>(w, "_updateTitle").Text = "Загружаем обновление 2.1.1";
                 F<TextBlock>(w, "_updateSubtitle").Text = "Загрузка… 42% · 230 КБ из 547 КБ";
                 F<Border>(w, "_updateProgressTrack").Visibility = Visibility.Visible;
                 F<Border>(w, "_updateProgressTrack").UpdateLayout();
@@ -381,7 +381,7 @@ namespace AISoftScan.Tests
                 ud.Left = -20000; ud.Top = -10000; ud.ShowInTaskbar = false;
                 ud.Show(); Pump(300);
                 SaveVisual((FrameworkElement)ud.Content, "14-update-dialog.png");
-                Check(F<TextBlock>(ud, "_statusTitle").Text.Contains("2.0.1"), "Окно обновлений показывает доступную версию: " + F<TextBlock>(ud, "_statusTitle").Text);
+                Check(F<TextBlock>(ud, "_statusTitle").Text.Contains("2.1.1"), "Окно обновлений показывает доступную версию: " + F<TextBlock>(ud, "_statusTitle").Text);
                 Check(F<TextBox>(ud, "_feedBox").Text.EndsWith("ui-test-feed\\stable", StringComparison.OrdinalIgnoreCase), "Окно обновлений отображает адрес канала");
                 ud.Close(); Pump(120);
 
@@ -392,7 +392,7 @@ namespace AISoftScan.Tests
                 Pump(250);
                 UpdateManifest pending = F<UpdateManifest>(w, "_pendingUpdate");
                 string downloaded = F<string>(w, "_downloadedInstallerPath");
-                Check(pending != null && pending.Version == "2.0.1" && !string.IsNullOrEmpty(downloaded) && File.Exists(downloaded), "Обновление 2.0.1 загружено в локальный кэш");
+                Check(pending != null && pending.Version == "2.1.1" && !string.IsNullOrEmpty(downloaded) && File.Exists(downloaded), "Обновление 2.1.1 загружено в локальный кэш");
                 Check(downloaded != null && File.Exists(downloaded) && UpdateHash.EqualsHex(UpdateHash.Sha256File(downloaded), pending.Installer.Sha256), "SHA-256 загруженного установщика совпадает с подписанным манифестом");
                 Check(F<TextBlock>(w, "_updateTitle").Text.Contains("готово к установке"), "Плашка перешла в состояние «готово к установке»");
                 Check(F<Button>(w, "_updatePrimaryButton").Content is StackPanel && F<TextBlock>(w, "_updateSubtitle").Text.Contains("SHA-256"), "Плашка показывает подтверждение SHA-256");
@@ -409,7 +409,7 @@ namespace AISoftScan.Tests
 
                 // «Позже» скрывает плашку и запоминает пропущенную версию; ручная проверка снова её показывает.
                 Call(w, "OnUpdateLaterClicked"); Pump(100);
-                Check(F<Border>(w, "_updateBanner").Visibility != Visibility.Visible && upSettings.SkippedUpdateVersion == "2.0.1", "«Позже» скрывает плашку и запоминает версию");
+                Check(F<Border>(w, "_updateBanner").Visibility != Visibility.Visible && upSettings.SkippedUpdateVersion == "2.1.1", "«Позже» скрывает плашку и запоминает версию");
                 AwaitOnUi(delegate { return (Task)Call(wRef, "CheckForUpdatesAsync", false); }, 15000, "Повторная автоматическая проверка");
                 Pump(150);
                 Check(F<Border>(w, "_updateBanner").Visibility != Visibility.Visible, "Пропущенная версия не показывается при автоматической проверке повторно");
@@ -424,6 +424,27 @@ namespace AISoftScan.Tests
                 upSettings.UpdateFeedUrl = string.Empty;
                 upSettings.SkippedUpdateVersion = string.Empty;
                 Pump(100);
+
+                // Настройки приложения: новый раздел, сохранение параметров и загрузка тёмной темы.
+                Dispatcher.CurrentDispatcher.BeginInvoke(new Action(delegate { Call(wRef, "NavigateTo", "settings"); }));
+                Pump(300);
+                Check(F<Grid>(w, "_settingsView").Visibility == Visibility.Visible && F<Grid>(w, "_scannerView").Visibility == Visibility.Collapsed, "Раздел «Настройки» открывается и скрывает сканер");
+                Check(F<CheckBox>(w, "_setAutoUpdate").IsChecked == upSettings.AutoCheckUpdates && F<RadioButton>(w, "_setThemeLight").IsChecked == (upSettings.Theme == "Light"), "Настройки показывают текущие сохранённые значения");
+                SaveWindow(w, "19-settings.png");
+                F<RadioButton>(w, "_setThemeDark").IsChecked = true;
+                F<CheckBox>(w, "_setAutoUpdate").IsChecked = false;
+                Call(w, "SaveSettingsFromView"); Pump(100);
+                Check(upSettings.Theme == "Dark" && !upSettings.AutoCheckUpdates, "Настройки сохраняют тему и автопроверку обновлений");
+                try
+                {
+                    ThemeLoader.Load("Dark"); Check(ThemeLoader.IsDarkActive, "Тёмная тема загружается и активируется");
+                    ThemeLoader.Load("Light"); Check(!ThemeLoader.IsDarkActive, "Светлая тема загружается и активируется");
+                }
+                catch (Exception ex) { _failed++; Failures.Add("Тема: " + ex.Message); }
+                F<RadioButton>(w, "_setThemeLight").IsChecked = true;
+                F<CheckBox>(w, "_setAutoUpdate").IsChecked = true;
+                Call(w, "SaveSettingsFromView"); Pump(100);
+                Call(w, "NavigateTo", "scanner"); Pump(100);
 
                 Console.WriteLine("\nUI HARNESS: " + _passed + " passed, " + _failed + " failed");
                 if (_failed > 0) { foreach (string f in Failures) Console.WriteLine("  - " + f); }

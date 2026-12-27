@@ -307,6 +307,21 @@ namespace AISoftScan
             };
         }
 
+        public static void ApplyTitleBarTheme(Window window, bool dark)
+        {
+            window.SourceInitialized += delegate
+            {
+                try
+                {
+                    IntPtr hwnd = new WindowInteropHelper(window).Handle;
+                    int enabled = dark ? 1 : 0;
+                    int r = DwmSetWindowAttribute(hwnd, 20, ref enabled, sizeof(int));
+                    if (r != 0) DwmSetWindowAttribute(hwnd, 19, ref enabled, sizeof(int));
+                }
+                catch { }
+            };
+        }
+
         public static void RevealWindow(Window window)
         {
             try

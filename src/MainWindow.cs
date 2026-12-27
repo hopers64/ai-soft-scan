@@ -23,6 +23,7 @@ namespace AISoftScan
 
         private const string ViewScanner = "scanner";
         private const string ViewDiagnostics = "diagnostics";
+        private const string ViewSettings = "settings";
 
         private readonly AppSettings _settings;
         private ScanSettings _scan;
@@ -32,6 +33,8 @@ namespace AISoftScan
         private Grid _mainGrid;
         private RadioButton _navScanner;
         private RadioButton _navDiagnostics;
+        private RadioButton _navSettings;
+        private Grid _settingsView;
         private TextBlock _headerTitle;
         private TextBlock _headerSubtitle;
         private Button _statusPill;
@@ -93,11 +96,13 @@ namespace AISoftScan
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
             if (_settings.WindowMaximized) WindowState = WindowState.Maximized;
             Ui.ApplyLightTitleBar(this);
+            Ui.ApplyTitleBarTheme(this, ThemeLoader.IsDarkActive);
 
             BuildShell();
             BuildUpdateBanner();
             BuildScannerView();
             BuildDiagnosticsView();
+            BuildSettingsView();
             BuildAboutOverlay();
             BuildToast();
 
@@ -183,6 +188,9 @@ namespace AISoftScan
             _navDiagnostics = MakeNav("Проверка", Ico.Shield);
             _navDiagnostics.Checked += delegate { NavigateTo(ViewDiagnostics); };
             nav.Children.Add(_navDiagnostics);
+            _navSettings = MakeNav("Настройки", Ico.Sliders);
+            _navSettings.Checked += delegate { NavigateTo(ViewSettings); };
+            nav.Children.Add(_navSettings);
             Grid.SetRow(nav, 1);
             sideGrid.Children.Add(nav);
 
@@ -461,12 +469,20 @@ namespace AISoftScan
             _activeView = view;
             if (_scannerView != null) _scannerView.Visibility = view == ViewScanner ? Visibility.Visible : Visibility.Collapsed;
             if (_diagnosticsPanel != null) _diagnosticsPanel.Visibility = view == ViewDiagnostics ? Visibility.Visible : Visibility.Collapsed;
+            if (_settingsView != null) _settingsView.Visibility = view == ViewSettings ? Visibility.Visible : Visibility.Collapsed;
             if (_navScanner != null) _navScanner.IsChecked = view == ViewScanner;
             if (_navDiagnostics != null) _navDiagnostics.IsChecked = view == ViewDiagnostics;
+            if (_navSettings != null) _navSettings.IsChecked = view == ViewSettings;
             if (view == ViewScanner)
             {
                 _headerTitle.Text = "Сканер документов";
                 _headerSubtitle.Text = "Kayocera MA2001w · WIA · до 600 dpi";
+            }
+            else if (view == ViewSettings)
+            {
+                _headerTitle.Text = "Настройки";
+                _headerSubtitle.Text = "Оформление, обновления и сохранение";
+                RefreshSettingsView();
             }
             else
             {
