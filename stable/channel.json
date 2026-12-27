@@ -2,12 +2,12 @@
     "schemaVersion":  1,
     "channel":  "stable",
     "version":  "1.2.0",
-    "publishedAt":  "2026-12-27T16:14:27Z",
+    "publishedAt":  "2026-12-27T16:17:36Z",
     "mandatory":  false,
     "minSupportedVersion":  "1.1.0",
     "installer":  {
                       "url":  "https://github.com/hopers64/ai-soft-scan/releases/download/v1.2.0/AI-Soft-Scan-Setup-1.2.0.exe",
-                      "sha256":  "d533f528717c8a1182d8e471040431bcf6199e6a50da89d2b1f1a2fceed885ec",
+                      "sha256":  "6e962b8630b4608de3cd1210be777317cd8b07585a66c26bfae7031c8b0b30fb",
                       "size":  551424
                   },
     "releaseNotes":  [
