@@ -293,12 +293,10 @@ namespace AISoftScan
         {
             try
             {
-                System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo();
-                psi.FileName = "https://github.com/hopers64/ai-soft-scan/tree/main/docs/wiki";
-                psi.UseShellExecute = true;
-                System.Diagnostics.Process.Start(psi);
+                HelpWindow help = new HelpWindow(this);
+                help.ShowDialog();
             }
-            catch (Exception ex) { ShowToast("Не удалось открыть wiki: " + ex.Message, ToastKind.Error); }
+            catch (Exception ex) { ShowToast("Не удалось открыть руководство: " + ex.Message, ToastKind.Error); }
         }
     }
 }

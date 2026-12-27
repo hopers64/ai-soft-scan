@@ -108,6 +108,12 @@ $argsList = @(
     "/resource:$(Join-Path $root 'src\UpdatePublicKey.xml'),AISoftScan.UpdatePublicKey.xml",
     "/resource:$(Join-Path $root 'fix-kyocera-ma2001w-scanner.ps1'),AISoftScan.Resources.FixScanner.ps1"
 ) + $refs + $sources
+$wikiNames = @('Home','Installation','Scanning','Saving-and-Printing','Settings','Diagnostics-and-Devices','FAQ')
+foreach ($wikiName in $wikiNames) {
+    $wikiPath = Join-Path $root ('docs\wiki\' + $wikiName + '.md')
+    if (-not (Test-Path -LiteralPath $wikiPath)) { throw "Missing wiki page: $wikiPath" }
+    $argsList += "/resource:$wikiPath,AISoftScan.Help.$wikiName.md"
+}
 
 Write-Host 'AI Soft Scan: compiling...'
 $output = & $csc @argsList 2>&1

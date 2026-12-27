@@ -8,24 +8,24 @@ using System.Reflection;
 [assembly: AssemblyProduct("AI Soft Scan")]
 [assembly: AssemblyCopyright("© 2026 KASOFT-Ai. Колычев А.А.")]
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("2.8.0.0")]
-[assembly: AssemblyFileVersion("2.8.0.0")]
-[assembly: AssemblyInformationalVersion("2.8.0")]
+[assembly: AssemblyVersion("2.8.1.0")]
+[assembly: AssemblyFileVersion("2.8.1.0")]
+[assembly: AssemblyInformationalVersion("2.8.1")]
 
 namespace AISoftScan
 {
     public static class BuildInfo
     {
-        public const string Version = "2.8.0";
+        public const string Version = "2.8.1";
         public const string Channel = "stable";
-        public const string Title = "AI Soft Scan 2.8.0";
+        public const string Title = "AI Soft Scan 2.8.1";
         public const string Publisher = "KASOFT-Ai";
         public const string DefaultUpdateFeedUrl = "";
         public static readonly string[] ReleaseNotes = new string[]
         {
-            "Подробная wiki: установка, сканирование, сохранение, печать, настройки, проверка и FAQ",
-            "Кнопка «Как пользоваться» в боковом меню открывает руководство",
-            "Подсказки при наведении на пункты меню, названия разделов и карточек настроек"
+            "Встроенное руководство «Как пользоваться» открывается прямо в программе, без браузера и интернета",
+            "Содержание руководства встроено в EXE: обзор, установка, сканирование, сохранение, настройки, проверка, FAQ",
+            "Навигация по разделам и подсказки при наведении на пункты меню и карточки настроек"
         };
     }
 }

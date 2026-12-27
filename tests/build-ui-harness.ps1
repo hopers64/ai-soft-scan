@@ -20,6 +20,9 @@ $argsList = @(
     "/out:$out", "/resource:$(Join-Path $src 'Theme.xaml'),AISoftScan.Theme.xaml",
     "/resource:$(Join-Path $src 'UpdatePublicKey.xml'),AISoftScan.UpdatePublicKey.xml"
 ) + $refs + $files
+foreach ($wikiName in @('Home','Installation','Scanning','Saving-and-Printing','Settings','Diagnostics-and-Devices','FAQ')) {
+    $argsList += "/resource:$(Join-Path $project ('docs\wiki\' + $wikiName + '.md')),AISoftScan.Help.$wikiName.md"
+}
 & $csc @argsList
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host ("OK: {0} ({1:N0} bytes)" -f $out, (Get-Item -LiteralPath $out).Length)
