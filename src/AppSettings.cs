@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using System.Xml.Serialization;
 
@@ -18,6 +19,25 @@ namespace AISoftScan
 
     public static class AppPaths
     {
+        public static string ApplicationDirectory
+        {
+            get { return Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location); }
+        }
+
+        public static bool IsPortable
+        {
+            get
+            {
+                try { return File.Exists(Path.Combine(ApplicationDirectory, "portable.flag")); }
+                catch { return false; }
+            }
+        }
+
+        public static string PortableDataDirectory
+        {
+            get { return Path.Combine(ApplicationDirectory, "AISoftScanData"); }
+        }
+
         private static string TestRoot
         {
             get
@@ -32,6 +52,7 @@ namespace AISoftScan
             get
             {
                 if (TestRoot != null) return TestRoot;
+                if (IsPortable) return Path.Combine(PortableDataDirectory, "Roaming");
                 return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AISoft", "Scan");
             }
         }
@@ -41,6 +62,7 @@ namespace AISoftScan
             get
             {
                 if (TestRoot != null) return TestRoot;
+                if (IsPortable) return Path.Combine(PortableDataDirectory, "Local");
                 return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AISoft", "Scan");
             }
         }

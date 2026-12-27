@@ -88,6 +88,28 @@ namespace AISoftScan
             savePanel.Children.Add(_setOpenFolder);
             root.Children.Add(SettingsCard("СОХРАНЕНИЕ", "Эти параметры подставляются в диалог сохранения и запоминаются между запусками.", savePanel));
 
+            StackPanel portable = new StackPanel();
+            bool portableNow = AppPaths.IsPortable;
+            TextBlock portableText = Ui.Text(portableNow ? "Включён портативный режим: настройки и журналы хранятся в папке AISoftScanData рядом с программой. Его можно переносить на флешке." : "Портативный режим хранит настройки и журналы рядом с программой в папке AISoftScanData. Включите его для запуска с флешки; после включения перезапустите приложение.", "Text.Secondary");
+            portableText.FontSize = 12.5; portableText.TextWrapping = TextWrapping.Wrap; portableText.Margin = new Thickness(0, 0, 0, 10); portable.Children.Add(portableText);
+            if (!portableNow)
+            {
+                Button makePortable = SettingsButton("Включить портативный режим", true);
+                makePortable.ToolTip = "Создаёт файл portable.flag рядом с EXE. EXE должен находиться в папке с правом записи (не Program Files).";
+                makePortable.Click += delegate
+                {
+                    try
+                    {
+                        System.IO.File.WriteAllText(System.IO.Path.Combine(AppPaths.ApplicationDirectory, "portable.flag"), "AI Soft Scan portable mode\r\n", new System.Text.UTF8Encoding(false));
+                        _setStatus.Foreground = Ui.Res("Success"); _setStatus.Text = "Портативный режим включён. Перезапустите приложение.";
+                        MessageBox.Show(this, "Портативный режим включён.\r\n\r\nЗакройте и снова запустите AI Soft Scan — настройки и данные будут храниться в папке AISoftScanData рядом с EXE.", "Портативный режим", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                    catch (Exception ex) { _setStatus.Foreground = Ui.Res("Danger"); _setStatus.Text = "Не удалось включить портативный режим: " + ex.Message + " Скопируйте программу в папку с правом записи."; }
+                };
+                portable.Children.Add(makePortable);
+            }
+            root.Children.Add(SettingsCard("ПОРТАТИВНЫЙ РЕЖИМ", "", portable));
+
             // Служебное
             WrapPanel service = new WrapPanel { Orientation = Orientation.Horizontal };
             Button openSettings = SettingsButton("Открыть папку настроек", true); openSettings.Margin = new Thickness(0, 0, 8, 0); openSettings.Click += delegate { OpenFolderSafe(AppPaths.SettingsDirectory); };

@@ -8,24 +8,24 @@ using System.Reflection;
 [assembly: AssemblyProduct("AI Soft Scan")]
 [assembly: AssemblyCopyright("© 2026 KASOFT-Ai. Колычев А.А.")]
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("2.5.0.0")]
-[assembly: AssemblyFileVersion("2.5.0.0")]
-[assembly: AssemblyInformationalVersion("2.5.0")]
+[assembly: AssemblyVersion("2.6.0.0")]
+[assembly: AssemblyFileVersion("2.6.0.0")]
+[assembly: AssemblyInformationalVersion("2.6.0")]
 
 namespace AISoftScan
 {
     public static class BuildInfo
     {
-        public const string Version = "2.5.0";
+        public const string Version = "2.6.0";
         public const string Channel = "stable";
-        public const string Title = "AI Soft Scan 2.5.0";
+        public const string Title = "AI Soft Scan 2.6.0";
         public const string Publisher = "KASOFT-Ai";
         public const string DefaultUpdateFeedUrl = "";
         public static readonly string[] ReleaseNotes = new string[]
         {
-            "Печать документа: кнопка на панели и Ctrl+P, системный диалог выбора принтера Windows",
-            "Печать всех страниц документа с сохранением пропорций на любом установленном принтере",
-            "Все возможности 2.4.0 сохранены: перетаскивание страниц, новые форматы, фоновая задача обновлений"
+            "Портативный режим: настройки и журналы рядом с программой в папке AISoftScanData",
+            "Кнопка включения портативного режима в «Настройках»",
+            "Все возможности 2.5.0 сохранены: печать, перетаскивание страниц, форматы, фоновая задача"
         };
     }
 }
